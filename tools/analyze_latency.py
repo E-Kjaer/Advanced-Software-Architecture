@@ -17,6 +17,8 @@ both logs contain ``scenarioId``, the script joins on that instead.
 
 Example:
     python3 tools/analyze_latency.py --csv tools/run2_latency.csv
+    python3 tools/analyze_latency.py --plot tools/latencies.png
+    python3 tools/analyze_latency.py --distribution-plot tools/latency-distribution.png
 """
 
 from __future__ import annotations
@@ -30,8 +32,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import matplotlib.pyplot as plt
+
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DIR = ROOT / "src" / "logging" / "run2 - working"
+DEFAULT_DIR = ROOT / "src" / "logging"
 
 
 def parse_timestamp(value: str) -> datetime:
@@ -159,7 +163,7 @@ def print_statistics(latencies: list[float]) -> None:
     print(f"Mean:      {statistics.fmean(ordered):.3f} ms")
     print(f"Std dev:   {statistics.stdev(ordered):.3f} ms" if len(ordered) > 1 else "Std dev:   n/a")
     print(f"Median:    {statistics.median(ordered):.3f} ms")
-    for percent in (50, 90, 95, 99):
+    for percent in (25, 50, 75, 90, 95, 99):
         print(f"p{percent:<3}:       {percentile(ordered, percent):.3f} ms")
 
     negative = sum(value < 0 for value in ordered)
@@ -195,6 +199,32 @@ def write_csv(
     print(f"Wrote {len(pairs)} rows to {path}")
 
 
+def write_plot(path: Path, latencies: list[float]) -> None:
+    plt.figure(figsize=(10, 5))
+    plt.plot(range(len(latencies)), latencies, marker=".", linestyle="None")
+    plt.xlabel("Data index")
+    plt.ylabel("Latency (ms)")
+    plt.title("Latency by data index")
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.savefig(path)
+    plt.close()
+    print(f"Wrote latency plot to {path}")
+
+
+def write_distribution_plot(path: Path, latencies: list[float]) -> None:
+    plt.figure(figsize=(10, 5))
+    plt.hist(latencies, bins="auto", edgecolor="black")
+    plt.xlabel("Latency (ms)")
+    plt.ylabel("Number of measurements")
+    plt.title("Latency distribution")
+    plt.grid(True, axis="y", alpha=0.3)
+    plt.tight_layout()
+    plt.savefig(path)
+    plt.close()
+    print(f"Wrote latency distribution plot to {path}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -218,6 +248,16 @@ def main() -> int:
         "--csv",
         type=Path,
         help="optional output path for per-scenario latencies",
+    )
+    parser.add_argument(
+        "--plot",
+        type=Path,
+        help="optional output path for a latency-by-data-index plot (e.g. PNG)",
+    )
+    parser.add_argument(
+        "--distribution-plot",
+        type=Path,
+        help="optional output path for a latency distribution histogram (e.g. PNG)",
     )
     args = parser.parse_args()
 
@@ -248,6 +288,12 @@ def main() -> int:
 
     if args.csv:
         write_csv(args.csv, pairs, latencies)
+
+    if args.plot:
+        write_plot(args.plot, latencies)
+
+    if args.distribution_plot:
+        write_distribution_plot(args.distribution_plot, latencies)
 
     return 0
 
