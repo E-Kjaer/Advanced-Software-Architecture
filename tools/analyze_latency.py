@@ -35,7 +35,7 @@ from typing import Any
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DIR = ROOT / "src" / "logging"
+DEFAULT_DIR = ROOT / "src" / "logging" / "Run 9 - 10 machines"
 
 
 def parse_timestamp(value: str) -> datetime:

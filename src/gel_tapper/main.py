@@ -8,7 +8,7 @@ from kafka import KafkaConsumer, KafkaProducer, JsonSerializer
 
 COMMANDS_TOPIC = "tappers-commands"
 MESSAGES_TOPIC = "tappers-messages"
-STATUS_INTERVAL_SECONDS = 0.1
+STATUS_INTERVAL_SECONDS = 333.33333333 / 1000
 LOG_FILE = os.getenv("LOG_FILE", f"logs/tapper{os.getenv('MACHINE_ID', 1)}.log")
 
 def utc_timestamp() -> str:

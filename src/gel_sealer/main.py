@@ -14,18 +14,14 @@ LOG_FILE = os.getenv("LOG_FILE", "logs/sealer.log")
 MACHINE_ID = int(os.getenv("MACHINE_ID", 1))
 GROUP_ID = f"sealer_{MACHINE_ID}"
 POLL_INTERVAL_MS = 10
-HEARTBEAT_INTERVAL_MS = 100
-OVERLOAD_MIN_DELAY_S = 5.0
-OVERLOAD_MAX_DELAY_S = 15.0
-OVERLOAD_DURATION_MIN_S = 5.0
-OVERLOAD_DURATION_MAX_S = 15.0
+HEARTBEAT_INTERVAL_MS = 1000
 RUNNING_STATUS = "RUNNING"
 OVERLOAD_STATUS = "OVERLOADED"
 
 # Experiment mode: OVERLOAD_MESSAGE_COUNT > 0 sends that many OVERLOAD events
 # instead of running the single random overload simulation.
-OVERLOAD_MESSAGE_COUNT = int(os.getenv("OVERLOAD_MESSAGE_COUNT", "0"))
-OVERLOAD_MESSAGE_INTERVAL_MS = int(os.getenv("OVERLOAD_MESSAGE_INTERVAL_MS", "50"))
+OVERLOAD_MESSAGE_COUNT = int(os.getenv("OVERLOAD_MESSAGE_COUNT", "1000"))
+OVERLOAD_MESSAGE_INTERVAL_MS = int(os.getenv("OVERLOAD_MESSAGE_INTERVAL_MS", "1000"))
 BENCHMARK_WARMUP_MS = int(os.getenv("BENCHMARK_WARMUP_MS", "5000"))
 RUN_ID = os.getenv("RUN_ID", "")
 
@@ -144,53 +140,16 @@ def send_heartbeats(
     stop_event: threading.Event,
 ) -> None:
     while not stop_event.wait(HEARTBEAT_INTERVAL_MS / 1000):
-        continue
-        #producer.send(
-        #    MESSAGES_TOPIC,
-        #    make_event(
-        #        MACHINE_ID,
-        #        "STATUS",
-        #        {"status": status.value},
-        #        heartbeat=True,
-        #    ),
-        #)
-
-
-def simulate_overload(
-    producer: KafkaProducer,
-    status: SealerStatus,
-    stop_event: threading.Event,
-) -> None:
-    overload_delay = random.uniform(OVERLOAD_MIN_DELAY_S, OVERLOAD_MAX_DELAY_S)
-    print(f"Simulating overload in {overload_delay:.1f} seconds")
-
-    if stop_event.wait(overload_delay):
-        return
-
-    status.update(OVERLOAD_STATUS)
-    overload_event = make_event(MACHINE_ID, "STATUS", {"status": OVERLOAD_STATUS})
-    producer.send(MESSAGES_TOPIC, overload_event)
-    write_log_entry(overload_event)
-    print(f"Sealer {MACHINE_ID} overloaded")
-
-    overload_duration = random.uniform(
-        OVERLOAD_DURATION_MIN_S, OVERLOAD_DURATION_MAX_S
-    )
-    print(f"Recovering from overload in {overload_duration:.1f} seconds")
-
-    if stop_event.wait(overload_duration):
-        return
-
-    if status.value != OVERLOAD_STATUS:
-        print("Overload cleared by a command; skipping recovery")
-        return
-
-    status.update(RUNNING_STATUS)
-    producer.send(
-        MESSAGES_TOPIC,
-        make_event(MACHINE_ID, "STATUS", {"status": RUNNING_STATUS}),
-    )
-    print(f"Sealer {MACHINE_ID} running")
+        if status.value != OVERLOAD_STATUS:
+            producer.send(
+                MESSAGES_TOPIC,
+                make_event(
+                    MACHINE_ID,
+                    "STATUS",
+                    {"status": status.value},
+                    heartbeat=True,
+                ),
+            )
 
 
 def send_overload_messages(
@@ -266,13 +225,6 @@ def main():
             f"every {OVERLOAD_MESSAGE_INTERVAL_MS} ms after "
             f"{BENCHMARK_WARMUP_MS} ms warmup"
         )
-    else:
-        print(
-            "Simulating an overload after a random delay of "
-            f"{OVERLOAD_MIN_DELAY_S:g}-{OVERLOAD_MAX_DELAY_S:g} seconds, "
-            "recovering after a random "
-            f"{OVERLOAD_DURATION_MIN_S:g}-{OVERLOAD_DURATION_MAX_S:g} seconds"
-        )
 
     status = SealerStatus()
     stop_event = threading.Event()
@@ -293,9 +245,6 @@ def main():
     if OVERLOAD_MESSAGE_COUNT > 0:
         overload_target = send_overload_messages
         overload_thread_name = "overload-message-sender"
-    else:
-        overload_target = simulate_overload
-        overload_thread_name = "overload-simulator"
 
     overload_thread = threading.Thread(
         target=overload_target,
