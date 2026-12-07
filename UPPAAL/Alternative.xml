@@ -18,11 +18,11 @@ broadcast chan sealed, haltTapper, startTapper;</declaration>
 		<transition id="id2">
 			<source ref="id1"/>
 			<target ref="id1"/>
-			<label kind="guard" x="195" y="-68">x&gt;=5</label>
-			<label kind="synchronisation" x="255" y="-8">sealed!</label>
-			<label kind="assignment" x="195" y="34">x=0</label>
-			<nail x="246" y="-59"/>
-			<nail x="246" y="51"/>
+			<label kind="guard" x="229" y="-68">x&gt;=5</label>
+			<label kind="synchronisation" x="204" y="42">sealed!</label>
+			<label kind="assignment" x="289" y="-17">x=0</label>
+			<nail x="280" y="-59"/>
+			<nail x="280" y="51"/>
 		</transition>
 		<transition id="id3">
 			<source ref="id1"/>
@@ -185,36 +185,41 @@ system pcs, t1, t2, t3, s;
 		<query>
 			<formula>A[] pcs.gels &gt;= 0 &amp;&amp; pcs.gels &lt;= 20</formula>
 			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-11-11 14:15:46 +0100">
+			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:30 +0100">
 				<option key="--diagnostic" value="0"/>
 			</result>
 		</query>
 		<query>
 			<formula>A[] not deadlock</formula>
 			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-11-11 14:15:46 +0100">
+			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:30 +0100">
+				<option key="--diagnostic" value="0"/>
 			</result>
 		</query>
 		<query>
 			<formula>A[] (s.Running imply pcs.gels &gt;= 0)</formula>
 			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-11-11 14:15:46 +0100">
+			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:30 +0100">
 				<option key="--diagnostic" value="0"/>
 			</result>
 		</query>
 		<query>
 			<formula>E&lt;&gt; s.Idle</formula>
 			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-11-11 14:15:48 +0100">
+			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:32 +0100">
 				<option key="--diagnostic" value="0"/>
 			</result>
 		</query>
 		<query>
 			<formula>E&lt;&gt; s.Running</formula>
 			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-11-11 14:15:49 +0100">
+			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:33 +0100">
 				<option key="--diagnostic" value="0"/>
 			</result>
+		</query>
+		<query>
+			<formula/>
+			<comment/>
 		</query>
 	</queries>
 </nta>
