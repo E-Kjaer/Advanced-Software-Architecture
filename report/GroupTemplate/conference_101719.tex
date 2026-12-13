@@ -183,7 +183,8 @@ The manufacturing process is simplified in Figure XX.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{img/simple_process.pdf}
-  \caption{...}
+  \caption{Simplified manufacturing process}
+  \label{fig:simple_process}
 \end{figure}
 
 The gels are first mixed as a base and then separately flavored and tapped into wrappers. 
@@ -195,7 +196,8 @@ This division of responsibility is depicted in the context diagram found in Figu
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{img/context_diagram.pdf}
-  \caption{...}
+  \caption{Context diagram of system}
+  \label{fig:context_diagram}
 \end{figure}
 
 The production managers interact with the system to execute productions and external services such as the warehouse, machine suppliers and dashboard are responsible for materials, fixing machines and displaying data for business intelligence. 
@@ -448,15 +450,20 @@ This paper focuses on the UC4 use case in relation to the performance quality at
 % Discuss the trade-offs
 \section{Design and Analysis Modelling}
 \label{sec:design_and_analysis_modelling}
-Design and analysis modelling. TBD.
 
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=\linewidth]{img/feature_model.pdf}
+%   \caption{Feature model of systems}
+%   \label{fig:feature_model}
+% \end{figure}
 
-
-\begin{figure}[htbp]
+\begin{figure*}[!t]
   \centering
-  \includegraphics[width=\linewidth]{img/feature_model.pdf}
-  \caption{...}
-\end{figure}
+  \includegraphics[width=\textwidth]{img/feature_model.pdf}
+  \caption{Feature model of systems}
+  \label{fig:feature_model}
+\end{figure*}
 
 \subsection{Architecture}
 Based on the feature model and the responsibility separation mentioned in System Requirements (BMO), we decided to implement three services for central processing. 
@@ -465,7 +472,8 @@ These can be seen in Figure XX.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{img/architecture_overview.pdf}
-  \caption{...}
+  \caption{Overview of system architecture}
+  \label{fig:architecture_overview}
 \end{figure}
 
 The three main services: Monitoring System, Scheduling System and Production Coordination System act as centralized processing responsible for operating the Industry 4.0 production. 
@@ -500,7 +508,7 @@ Encapsulation will be used by putting systems in Docker Containers.
 This reduces the coupling between services further and allows for them to be developed independently of each other if a contract has been established. 
 Using containers can complicate communication and deployment compared to a monolithic architecture, but it allows for portability, scalability and higher availability.
 
-\subsubsection{Avaiability}
+\subsubsection{Availability}
 To ensure the system fulfills our requirement of availability we used several tactics. 
 The goal of availability tactics is to enable the system to prevent or endure system faults. 
 
@@ -579,7 +587,7 @@ The ticks are based on the assumption that tapping a gel is just as fast as seal
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\columnwidth]{img/automata1.png}
-  \caption{automata network}
+  \caption{Network of timed automata for the tappers and sealer}
   \label{fig:automata1}
 \end{figure}
 
@@ -598,19 +606,26 @@ If a gel is produced and a gel count of 20 is reached, all of the tappers are ha
 From here, only the sealer can act and when it does it brings the gel count lower, so the tappers can start again. 
 This represents the overload handling of the system and ensures the gel count can never become too high.
 
-\begin{figure}[htbp]
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=\columnwidth]{img/automata2.png}
+%   \caption{Timed automaton for the PCS}
+%   \label{fig:automata2}
+% \end{figure}
+
+\begin{figure*}[!t]
   \centering
-  \includegraphics[width=\columnwidth]{img/automata2.png}
-  \caption{automata network}
+  \includegraphics[width=\textwidth]{img/automata2.png}
+  \caption{Timed automaton for the PCS}
   \label{fig:automata2}
-\end{figure}
+\end{figure*}
 
 To test the claims made and the properties in regards to the requirements, a series of CTL-queries were made to verify them. 
 These queries and their relation to a requirement can be seen in Table XX (BMO) along with an explanation.
 
 \begin{table}[htbp]
     \centering
-    \caption{V\&V}
+    \caption{A table of the validation and verification of the required properties}
     \label{tab:vandv}
     \footnotesize
 
@@ -624,21 +639,21 @@ These queries and their relation to a requirement can be seen in Table XX (BMO) 
         \hline
         \rowcolor{ucgray}
         \textbf{ID} & \textbf{Requirement property} & \textbf{ Query(UPPAAL Notation) } & \textbf{V\&V status} & \textbf{Linked RQ} \\ \hline
-         VV1 & FR4: The gel count should always be between 0 and 20. If it is higher, the overload system does not work. & \texttt{A[] pcs.gels >= 0 \&\& pcs.gels <= 20} & Pass & FR4.1 \\ \hline
-         VV2 & FR4, NFR4: There should never be a deadlock. If there is, the gels will be exposed to the air for too long & \texttt{A[] not deadlock} & Pass & FR4.1 \\ \hline
-         VV3 & NFR4: There should always be gels ready when the sealer runs & \texttt{A[] (s.Running imply pcs.gels ≥ 0)} & Pass & FR4.1 \\ \hline
-         VV4 & NFR4: The sealer should be idle on at least one path & \texttt{E<> s.Idle} & Pass & FR4.1 \\ \hline
-         VV5 & NFR4: The sealer should run on at least one path & \texttt{E<> s.Running} & Pass & FR4.1 \\ \hline
-         VV6 & NFR4: The sealer should run on at least one path & \texttt{E<> s.Running} & Pass & FR4.1 \\ \hline
-         VV7 & NFR4: The sealer should run on at least one path & \texttt{E<> s.Running} & Pass & FR4.1 \\ \hline
-         VV8 & NFR4: The sealer should run on at least one path & \texttt{E<> s.Running} & Pass & FR4.1 \\ \hline
-         VV9 & NFR4: The sealer should run on at least one path & \texttt{E<> s.Running} & Pass & FR4.1 \\ \hline
-         VV10 & NFR4: The sealer should run on at least one path & \texttt{E<> s.Running} & Pass & FR4.1 \\ \hline
+         VV1 & The gels count should always be between 0 and 20. If higher, max capacity has been reached. & \texttt{A[] pcs.gels >= 0 \&\& pcs.gels <= 20} & Pass & FR4.1 \\ \hline
+         VV2 & The Overload state is reached when the system is at max capacity.  & \texttt{A[] (pcs.Overload imply pcs.gels == 20)} & Pass & FR4.1 \\ \hline
+         VV3 & The Overload state implies that the tappers are idle, making sure that no further gels are produced. & \texttt{A[] (pcs.Overload imply t1.Idle)} & Pass & FR4.1 \\ \hline
+         VV4 & The tappers only runs when the gels are under the max capacity e.g. not Overloaded. & \texttt{A[] (t1.Running imply pcs.gels ≤ 20)} & Pass & FR4.1 \\ \hline
+         VV5 & There should always be gels ready when the sealer runs. & \texttt{A[] (s.Running imply pcs.gels ≥ 0)} & Pass & NFR4 \\ \hline
+         VV6 & The sealer should be idle on at least one path. & \texttt{E<> s.Idle} & Pass & NFR4 \\ \hline
+         VV7 & The sealer should run on at least one path. & \texttt{E<> s.Running} & Pass & NFR4 \\ \hline
+         VV8 & The tappers are idle on at least one path. & \texttt{E<> t1.Idle} & Pass & NFR4 \\ \hline
+         VV9 & The tappers produce gels on at least on path. & \texttt{E<> t1.Producing} & Pass & NFR4 \\ \hline
+         VV10 & There should never be a deadlock. If there is, the gels will be exposed to the air for too long. & \texttt{A[] not deadlock} & Pass & FR8, NFR6 \\ \hline
     \end{tabularx}
 \end{table}
 
-All of the requirements for the system, which can be represented in this slice of the production line and network of timed automatas, are satisfied. 
-Importantly, the timed automata never enters a deadlock or unsafe states, meaning the production can continue as planned. 
+All of the requirements for the system, which can be represented in this slice of the production line and network of timed automata, are satisfied. 
+Importantly, the timed automata never enter a deadlock or unsafe states, meaning the production can continue as planned. 
 The Overload-state is thoroughly tested to ensure that a downstream machine, the gel sealer, is never over max capacity and that the upstream machines are always halted before going over.
 
 
@@ -648,8 +663,8 @@ We have chosen to evaluate QAS-5 and QAS-6, which handle an overload scenario fo
 
 \begin{table}[htbp]
   \centering
-  \caption{Quality Attribute Scenarios}
-  \label{tab:QAS1}
+  \caption{Quality Attribute Scenario 5 \& 6}
+  \label{tab:QAS5-6}
   \footnotesize
   \renewcommand{\arraystretch}{1.3}
   % Columns: ID (narrow, gray) | QA | Scenario (takes remaining width) | Associated Use Case
@@ -672,11 +687,19 @@ One before the sealer sends the Overload message to Kafka and the other after th
 This method determines the latency of transporting the message through Kafka, processing the message in the PCS and finally transporting the new message through Kafka again. 
 A sequence diagram of the use case can be seen in Figure XX (BMO).
 
-\begin{figure}[htbp]
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=\linewidth]{img/sequence_diagram.pdf}
+%   \caption{Sequence diagram for the experiment}
+%   \label{fig:sequence_diagram}
+% \end{figure}
+
+\begin{figure*}[!t]
   \centering
-  \includegraphics[width=\linewidth]{img/sequence_diagram.pdf}
-  \caption{...}
-\end{figure}
+  \includegraphics[width=\textwidth]{img/sequence_diagram.pdf}
+  \caption{Sequence diagram for the experiment}
+  \label{fig:sequence_diagram}
+\end{figure*}
 
 In the experiment, the dependent variable will be the end-to-end latency for receiving, processing and transmitting messages. The independent variable will be the simulated number of machines communicating with the PCS. The concrete treatments for the experiment are simulating the load of 10, 25, 50 and 100 machines. These numbers are based on QAS-5, which states that the system should initially support the load from 10 machines and be able to scale up to 100 machines without increasing the average latency by more than 25% or the P95 latency by more than 200%.
 
@@ -697,7 +720,7 @@ QAS-5 concerns itself with the scalability of the system and shows how the syste
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\columnwidth]{img/results1.png}
-  \caption{automata network}
+  \caption{Graph for the mean and median latency (left) and box-plot of latency, excluding outliers (right) }
   \label{fig:results1}
 \end{figure}
 
@@ -706,7 +729,7 @@ This initially suggests that the system is faster when more machines are present
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\columnwidth]{img/results2.png}
-  \caption{automata network}
+  \caption{Max latency and data points over 50ms}
   \label{fig:results2}
 \end{figure}
 
