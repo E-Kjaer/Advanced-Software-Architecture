@@ -21,7 +21,7 @@ on:
   # Environment Variables
 env:
   DOCKER_IMAGE_NAME: project
-  PROJECT_NAME: NRGY
+  PROJECT_NAME: NRGels - The State of Gel Production
   GROUP_NUMBER: Group01 #I.e  Group02
 
 jobs:
@@ -57,7 +57,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y 
+          sudo apt-get install -y
           echo "install your-linting-dependencies"
       - name: Run Linter / Other Code Analysis tool
         run: echo "running linter"
@@ -100,7 +100,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y 
+          sudo apt-get install -y
           echo "install your-test-dependencies"
       - name: Test application
         run: echo "run tests on build artifact"
