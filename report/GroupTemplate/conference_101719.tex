@@ -169,7 +169,7 @@ While the end result is an architecture, the paper focuses on documenting the pr
 This paper wishes to explore how a greenfield Industry 4.0 system can be designed, modeled, and tested to see how it would work in a real-life scenario. The goal is to give insights into the process of developing an architecture and weighing the trade-offs when making decisions. 
 \subsection{Case}
 The specific case is a software system for a fictional sports nutrition factory whose main product is energy gels. 
-The manufacturing process is simplified in Figure XX.
+The manufacturing process is simplified in Figure~\ref{fig:simple_process}.
 
 \begin{figure}[htbp]
   \centering
@@ -178,7 +178,7 @@ The manufacturing process is simplified in Figure XX.
   \label{fig:simple_process}
 \end{figure}
 
-The gels are first mixed as a base and then separately flavored and tapped into wrappers. These wrappers are then held until the sealer is ready to seal them, after which they are finally packaged for distribution. The goal of this paper is to create an architecture for the software necessary to support the manufacturing. Concretely, the software for the production system is responsible for the production runs as well as communicating with external services. This division of responsibility is depicted in the context diagram in Figure XX.
+The gels are first mixed as a base and then separately flavored and tapped into wrappers. These wrappers are then held until the sealer is ready to seal them, after which they are finally packaged for distribution. The goal of this paper is to create an architecture for the software necessary to support the manufacturing. Concretely, the software for the production system is responsible for the production runs as well as communicating with external services. This division of responsibility is depicted in the context diagram in Figure~\ref{fig:context_diagram}.
 
 \begin{figure}[htbp]
   \centering
@@ -189,7 +189,7 @@ The gels are first mixed as a base and then separately flavored and tapped into 
 
 The production managers interact with the system to execute productions and communicate with external services such as the warehouse, machine suppliers and dashboard, which are in turn responsible for providing materials, fixing machines and displaying data for Business Intelligence. Our primary focus will be the production system and not communication with its dependencies.
 \subsection{Constraints}\label{sec:constraints}
-The architecture must support an Industry 4.0 production and therefore needs to live up to a set of constraints as defined in Table XX (BMO).
+The architecture must support an Industry 4.0 production and therefore needs to live up to a set of constraints as defined in Table~\ref{tab:constraints}.
 
 \begin{table}[htbp]
   \centering
@@ -257,7 +257,7 @@ Machine coordination will be handled by a Production Coordination System (PCS). 
 Finally a monitoring system is responsible for monitoring machine status and maintaining operational logs. This information supports maintenance requests and troubleshooting in collaboration with machine suppliers, while also providing general monitoring of the production process.
 
 \subsection{Use Case}
-A set of use cases were constructed based on the case and our interpretation of the system, giving insights into how the system will be used and its internal interactions. Table (BMO) to (BMO) shows the primary use cases of the Industry 4.0 system with one use case for each subsystem. The rest of the use cases can be found in Appendix (Section~\ref{sec:appendix}).
+A set of use cases were constructed based on the case and our interpretation of the system, giving insights into how the system will be used and its internal interactions. Tables~\ref{tab:UC-1},~\ref{tab:UC-4} and ~\ref{tab:UC-5} shows the primary use cases of the Industry 4.0 system with one use case for each subsystem. The rest of the use cases can be found in Appendix (Section~\ref{sec:appendix}).
 
 The first use case, UC1, specifies how a Production Manager can schedule a new production run in the Scheduling System along with the expected steps taken to do it. This is the main use case for the Scheduling System where other use cases include deleting, updating production runs and checking the stock levels when scheduling.
 
@@ -311,7 +311,7 @@ Use case 5 describes a scenario for the Monitoring System, where the system is a
 
 The use cases provide an overview of the expected responsibilities of the subsystems and can be used to elicit requirements.
 \subsection{Functional and Non-functional requirements}
-Building upon the use cases, a table of requirements were derived. The Industry 4.0 business case also included some constraints which were translated to formal requirements. The functional requirements and non-functional requirements for the system can be seen in Table (BMO) and Table (BMO) respectively.
+Building upon the use cases, a table of requirements were derived. The Industry 4.0 business case also included some constraints which were translated to formal requirements. The functional requirements and non-functional requirements for the system can be seen in Table~\ref{{tab:functional_requirements} and Table~\ref{{tab:non_functional_requirements} respectively.
 
 \begin{table}[htbp]
   \centering
@@ -354,7 +354,7 @@ The non-functional requirements address Availability, Deployability, Configurabi
 
 \section{Quality Attribute Scenario}
 \label{sec:qas}
-In addition to the requirements and use cases, quality attribute scenarios (QAS) were created to further specify the non-functional requirements with concrete, and measurable terms. The primary QASs are presented in Table (BMO). This paper focuses on the UC4 use case in relation to the performance quality attribute scenario QAS-6, while also evaluating the UC6 use case in relation to scalability, as defined by QAS-5.
+In addition to the requirements and use cases, quality attribute scenarios (QAS) were created to further specify the non-functional requirements with concrete, and measurable terms. The primary QASs are presented in Table~\ref{tab:QAS}. This paper focuses on the UC4 use case in relation to the performance quality attribute scenario QAS-6, while also evaluating the UC6 use case in relation to scalability, as defined by QAS-5.
 
 \begin{table}[htbp]
   \centering
@@ -390,7 +390,7 @@ This section presents the architectural design and analysis of the system. The s
 
 \subsection{Feature model}
 
-To illustrate the main functionalities of the gel production system and their relations, a feature model was created, see Figure (BMO). The system is divided into the three main components previously defined in section~\ref{sec:sys_req}.
+To illustrate the main functionalities of the gel production system and their relations, a feature model was created, see Figure~\ref{fig:feature_model}. The system is divided into the three main components previously defined in Section~\ref{sec:sys_req}.
 
 \begin{figure*}[!t]
   \centering
@@ -408,7 +408,7 @@ The PCS includes a feature for handling the overload message. This feature is ei
 This separation of components improves modularity, making it easier to maintain and extend each part of the system separately.
 
 \subsection{Architecture}
-Based on the feature model and the responsibility separation mentioned in System Requirements, Section~\ref{sec:sys_req}, we decided to implement three services for central processing. These can be seen in Figure XX.
+Based on the feature model and the responsibility separation mentioned in System Requirements, Section~\ref{sec:sys_req}, we decided to implement three services for central processing. These can be seen in Figure~\ref{fig:architecture_overview}.
 
 \begin{figure}[htbp]
   \centering
@@ -483,9 +483,9 @@ Alternatives such as Java or Go were considered, for either performance possibil
 
 The design- and analysis-model shows the structure and relations of the conceptual system, but does not prove that it fulfills the requirements. The architecture is therefore modelled in UPPAAL to validate and verify its properties through Computational-Tree Logic (CTL) queries. This allows for adjustments to the architecture and to check that it complies with potential governance requirements before it gets implemented and thereby avoids a costly rework. 
 
-The system in UPPAAL consists of a network of 5 timed automata (TAs) composed of 3 gel tappers, one gel sealer and the Production Coordination System. This represents a small part of the whole production line as it focuses on QAS-6 e.g. the Production Coordination System being able to react quickly when the gel-sealer is overloaded. This will in part also validate and verify requirements FR4, FR5 and NFR4 as it demonstrates that the the system can handle machines slowing down or halting (FR4, BMO) without having gels exposed for too long (NFR4, QAS-12, BMO) with several flavours being produced at once (FR5, BMO). It is important to note that the timing requirement of the PCS processing a message within 1 seconds cannot be tested using this tool, but it can check if the underlying logic and other constraints are sound.
+The system in UPPAAL consists of a network of 5 timed automata (TAs) composed of 3 gel tappers, one gel sealer and the Production Coordination System. This represents a small part of the whole production line as it focuses on QAS-6 e.g. the Production Coordination System being able to react quickly when the gel-sealer is overloaded. This will in part also validate and verify requirements FR4, FR5 and NFR4 as it demonstrates that the the system can handle machines slowing down or halting (FR4) without having gels exposed for too long (NFR4, QAS-12) with several flavours being produced at once (FR5). It is important to note that the timing requirement of the PCS processing a message within 1 seconds cannot be tested using this tool, but it can check if the underlying logic and other constraints are sound.
 
-The TAs for the tappers and sealer can be seen in figure XX (BMO). They are represented by the same general timed automaton. They have one clock, x and two states: Idle and Producing. They switch between the states when receiving either a start- or halt-signal from the PCS. In the Producing-state, a gel is produced if 5 or more ticks have passed, representing a periodic event. To avoid a deadlock, more than 20 ticks cannot pass without producing a gel, which is enforced using the state invariant. The ticks are based on the assumption that both machines take 5 ticks to run.
+The TAs for the tappers and sealer can be seen in Figure~\ref{fig:automata2}. They are represented by the same general timed automaton. They have one clock, x and two states: Idle and Producing. They switch between the states when receiving either a start- or halt-signal from the PCS. In the Producing-state, a gel is produced if 5 or more ticks have passed, representing a periodic event. To avoid a deadlock, more than 20 ticks cannot pass without producing a gel, which is enforced using the state invariant. The ticks are based on the assumption that both machines take 5 ticks to run.
 
 \begin{figure}[htbp]
   \centering
@@ -502,7 +502,7 @@ If a gel is produced and a gel count of 20 is reached, all of the tappers are ha
 
 
 
-To test the claims made and the properties in regards to the requirements, a series of CTL-queries were made to verify them. These queries and their relation to the requirements can be seen in Table XX (BMO) along with an explanation.
+To test the claims made and the properties in regards to the requirements, a series of CTL-queries were made to verify them. These queries and their relation to the requirements can be seen in Table~\ref{tab:vandv} along with an explanation.
 
 \begin{table}[htbp]
     \centering
@@ -538,7 +538,7 @@ We have chosen to evaluate QAS-5 and QAS-6, which handle an overload scenario fo
 \subsection{Experiment Design}
 \label{sec:design}
 
-For each scenario in the experiment, two timestamps are saved: One before the sealer sends the Overload message to Kafka and the other after the tapper receives the Halt message. This method determines the latency of transporting the message through Kafka, processing the message in the PCS and finally transporting the new message through Kafka again. A sequence diagram of the use case can be seen in Figure XX (BMO).
+For each scenario in the experiment, two timestamps are saved: One before the sealer sends the Overload message to Kafka and the other after the tapper receives the Halt message. This method determines the latency of transporting the message through Kafka, processing the message in the PCS and finally transporting the new message through Kafka again. A sequence diagram of the use case can be seen in Figure~\ref{fig:sequence_diagram}.
 
 \begin{figure*}[!t]
   \centering
@@ -557,13 +557,13 @@ Although the experiment does not replicate a real production environment with mu
 
 Each service in the system is containerized using Docker. They run as separate containers and are deployed using Docker Compose. Using Docker Compose allows for deploying multiple containers at once using one script and allows containers to wait for other containers to start. This is important as Kafka needs to be set up before the other services start.
 
-The experiment is run on a 2021 MacBook Pro M1 Pro with 16GB of RAM. An overload scenario is simulated 1000 times, and the end-to-end latency for each scenario is measured by the start and stop timestamps as visualized in Figure XX (BMO).
+The experiment is run on a 2021 MacBook Pro M1 Pro with 16GB of RAM. An overload scenario is simulated 1000 times, and the end-to-end latency for each scenario is measured by the start and stop timestamps as visualized in Figure~\ref{fig:sequence_diagram}.
 
 \subsection{Experiment Results}
 
 Running the experiments for 10, 25, 50 and 100 machines resulted in 1000 data points for each test. Descriptive statistics were used to analyze and visualize the data. With regard to QAS-6, the target was for the end-to-end latency to be below 1s even when scaling up to 100 machines following QAS-5. In the highest load scenario with 100 machines simulating a load from 10 production lines, the max latency was 411ms, with the mean latency hovering around 10-13ms. Both these numbers are below the 1s threshold, thus fulfilling QAS-6 under the assumption that the system is scaled to 100 machines (QAS-5). 
 
-QAS-5 concerns itself with the scalability of the system and shows how the system performs under increasing workloads. Logically an increased load should lead to an increased latency, as the PCS needs to handle more machines in the same timeframe. This was not the case for our experiment. As can be seen in Figure XX (BMO) in the column graph to the left, the median latency falls with an increased number of machines, while the mean latency increases by about 13\%. Furthermore, as can be seen from the boxplot on the right in Figure XX (BMO), most scenarios have a lower latency as the machine count increases.
+QAS-5 concerns itself with the scalability of the system and shows how the system performs under increasing workloads. Logically an increased load should lead to an increased latency, as the PCS needs to handle more machines in the same timeframe. This was not the case for our experiment. As can be seen in Figure~\ref{fig:mean_median} in the column graph to the left, the median latency falls with an increased number of machines, while the mean latency increases by about 13\%. Furthermore, as can be seen from the boxplot on the right in Figure~\ref{fig:boxplot}, most scenarios have a lower latency as the machine count increases.
 
 % \begin{figure}[htbp]
 %   \centering
@@ -602,7 +602,7 @@ This initially suggests that the system is faster when more machines are present
   \label{fig:outliers}
 \end{figure}
 
-As can be seen in Figure XX, the max latency increases as more machines are present. The same trend holds when looking at the number of datapoints with a value of more than 50ms. 
+As can be seen in Figure~\ref{fig:outliers}, the max latency increases as more machines are present. The same trend holds when looking at the number of datapoints with a value of more than 50ms.
 
 Referring back to QAS-5, the stated goal was for the mean latency not to increase with more than 25\% and the P95 to not increase by more than 200\%. The data shows an increase in the mean of 12,64\% and a decrease of 25\% in the P95 from 16ms to 12ms. These numbers thus confirm that QAS-5 is fulfilled.
 
