@@ -6,6 +6,8 @@
 \usepackage{algorithmic}
 \usepackage{graphicx}
 \usepackage{textcomp}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}} % ≤
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}} % ≥
 \usepackage{xcolor}
 \usepackage{multirow}
 \usepackage{rotating}
@@ -394,7 +396,7 @@ To illustrate the main functionalities of the gel production system and their re
 
 \begin{figure*}[!t]
   \centering
-  \includesvg[width=\textwidth, inkscapelatex=false]{img/feature_model_1}
+  \includegraphics[width=\textwidth]{img/feature_model_1.png}
   \caption{Feature model of systems}
   \label{fig:feature_model}
 \end{figure*}
@@ -662,7 +664,7 @@ AI, specifically GitHub Copilot and Claude, was used extensively during the deve
 
 All AI-generated code was reviewed, and adapted to fit the experiment. We take full responsibility for the final implementation.
 
-\newpage
+\clearpage
 \section{Appendix} \label{sec:appendix}
 \usecase{UC-2}{Warn if scheduled production run is low on resources}
   {Production Manager, Scheduling System}
@@ -671,7 +673,7 @@ All AI-generated code was reviewed, and adapted to fit the experiment. We take f
     \begin{ucsteps}
       \item Production Manager logs into the Scheduling System.
       \item Production Manager selects the ”Schedule Production Run” option.
-      \item Production Manager inputs wanted batch production, larger than currently available resources. \rx %the steps should mirror uc1?
+      \item Production Manager inputs wanted batch production, larger than currently available resources.
       \item Production Manager selects appropriate time slot and resources.
       \item The Scheduling System warns the Production Manager, and refuses to schedule the production.
     \end{ucsteps}%
@@ -686,38 +688,34 @@ All AI-generated code was reviewed, and adapted to fit the experiment. We take f
       \item A machine sends a low-stock message.
       \item Monitoring System captures low-stock message.
       \item Monitoring system checks if the material is PENDING from Warehouse.
-      \item The system requests new materials from warehouse. \rx %who is 'the system' - PCS?
+      \item The system requests new materials from warehouse.
       \item Upon confirmation, the system marks the material PENDING. 
     \end{ucsteps}%
   }
   {A resource order is sent to and confirmed by the warehouse. Production Manager is notified.}
-\usecase{UC-2}{Warn if scheduled production run is low on resources}
-  {Production Manager, Scheduling System}
-  {A new production is being planned and not enough resources are available.}
-  {%
-    \begin{ucsteps}
-      \item Production Manager logs into the Scheduling System.
-      \item Production Manager selects the ”Schedule Production Run” option.
-      \item Production Manager inputs wanted batch production, larger than currently available resources. \rx %the steps should mirror uc1?
-      \item Production Manager selects appropriate time slot and resources.
-      \item The Scheduling System warns the Production Manager, and refuses to schedule the production.
-    \end{ucsteps}%
-  }
-  {The production run is not scheduled, and the Production Manager is notified.}
 
-\usecase{UC-3}{Production Coordination System sends Resource Order to Warehouse}
-  {Production Coordination System, Warehouse}
-  {Stock levels of a material is under threshold on the Production Line. No PENDING Resource order.}
+ \usecase{UC-6}{Logging machine metrics}
+  {Monitoring System, Machines}
+  {The machines are running.}
   {%
     \begin{ucsteps}
-      \item A machine sends a low-stock message.
-      \item Monitoring System captures low-stock message.
-      \item Monitoring system checks if the material is PENDING from Warehouse.
-      \item The system requests new materials from warehouse. \rx %who is 'the system' - PCS?
-      \item Upon confirmation, the system marks the material PENDING. 
+      \item Timestamped metrics (Temperature, speed, etc.) are sent by the machines.
+      \item The monitoring system captures and stores the events.
     \end{ucsteps}%
   }
-  {A resource order is sent to and confirmed by the warehouse. Production Manager is notified.}
+  {Timestamped metrics are persisted. } 
+
+ \usecase{UC-7}{Sending routine data to the machine supplier}
+  {Machine supplier, Monitoring System}
+  {Machine data has been collected for 24 hours}
+  {%
+    \begin{ucsteps}
+      \item Routine data is retrieved.
+      \item Routine data is aggregated.
+      \item The processed data is sent to the machine suppliers.
+    \end{ucsteps}%
+  }
+  {A notification is sent to the machine supplier } 
 
 \begin{table}[htbp]
   \centering

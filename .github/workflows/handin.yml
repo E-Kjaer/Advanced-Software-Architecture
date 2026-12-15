@@ -138,7 +138,7 @@ jobs:
           # Remove stale generated files committed to the repo so everything is rebuilt from source
           rm -f ${REPORT_MAIN}.aux ${REPORT_MAIN}.bbl ${REPORT_MAIN}.blg ${REPORT_MAIN}.fdb_latexmk ${REPORT_MAIN}.fls ${REPORT_MAIN}.pdf
           rm -rf svg-inkscape
-          latexmk -xelatex -shell-escape -interaction=nonstopmode -halt-on-error -file-line-error ${REPORT_MAIN}.tex
+          latexmk -pdf -shell-escape -interaction=nonstopmode -halt-on-error -file-line-error ${REPORT_MAIN}.tex
       # Warn (without failing) if the PDF still contains ?? or [?]
       - name: Check for undefined references and citations
         run: |
