@@ -11,18 +11,20 @@ on:
     # If specific files change
     paths:
       - "report/GroupTemplate/**"
+      - ".github/workflows/**"
   pull_request:
     branches:
       - main
       - master
     paths:
       - "report/GroupTemplate/**"
+      - ".github/workflows/**"
 
   # Environment Variables
 env:
   DOCKER_IMAGE_NAME: lowercase-image-name
-  PROJECT_NAME: ProjectName
-  GROUP_NUMBER: GroupNumber #I.e  Group02
+  PROJECT_NAME: GelProduction
+  GROUP_NUMBER: Group01 #I.e  Group02
 
 jobs:
   # Create artifact of repository source code to use for consistensy accross all jobs
@@ -57,7 +59,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y 
+          sudo apt-get install -y
           echo "install your-linting-dependencies"
       - name: Run Linter / Other Code Analysis tool
         run: echo "running linter"
@@ -100,7 +102,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y 
+          sudo apt-get install -y
           echo "install your-test-dependencies"
       - name: Test application
         run: echo "run tests on build artifact"
@@ -122,15 +124,17 @@ jobs:
       - name: Install LaTeX packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y texlive texlive-science texlive-xetex texlive-publishers latexmk
+          sudo apt-get install -y texlive texlive-science texlive-xetex texlive-publishers texlive-latex-extra latexmk inkscape
           mkdir handin/
       # Compile the main.tex file (BibTeX + multiple passes, so references and citations resolve)
+      # -shell-escape lets the svg package run Inkscape
       - name: Compile LaTeX document
         run: |
           cd report/GroupTemplate
           # Remove stale generated files committed to the repo so everything is rebuilt from source
           rm -f main.aux main.bbl main.blg main.fdb_latexmk main.fls
-          latexmk -xelatex -interaction=nonstopmode -halt-on-error -file-line-error main.tex
+          rm -rf svg-inkscape
+          latexmk -xelatex -shell-escape -interaction=nonstopmode -halt-on-error -file-line-error main.tex
       # Warn (without failing) if the PDF still contains ?? or [?]
       - name: Check for undefined references and citations
         run: |
@@ -141,7 +145,6 @@ jobs:
       - name: Rename compiled PDF
         run: |
           mv report/GroupTemplate/main.pdf handin/report${{ env.GROUP_NUMBER }}.pdf
-
       - name: Upload GroupReport-pdf artifact
         uses: actions/upload-artifact@v4
         with:
