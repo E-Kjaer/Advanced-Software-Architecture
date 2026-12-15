@@ -125,9 +125,9 @@ This prints the minimum, maximum, mean, median and percentiles. `--csv`, `--plot
 
 | Path | Contents |
 | --- | --- |
-| [docker-compose.yaml](docker-compose.yaml) | Deployment for the whole system |
+| [src/docker-compose.yaml](src/docker-compose.yaml) | Deployment for the whole system |
 | [src](src) | Source code for the PCS, sealer and tappers, and the setup scripts |
-| [tools](tools) | Latency analysis script and experiment results |
+| [src/tools](/src/tools) | Latency analysis script and experiment results |
 | [UPPAAL](UPPAAL) | UPPAAL model of the system |
 | [report](report) | LaTeX source for the group report |
 | [.github/workflows](.github/workflows) | CI/CD and hand-in workflows |
