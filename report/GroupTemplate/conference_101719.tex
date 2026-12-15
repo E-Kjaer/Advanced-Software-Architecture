@@ -173,7 +173,7 @@ The manufacturing process is simplified in Figure XX.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{img/simple_process.pdf}
+  \includesvg[width=\linewidth, inkscapelatex=false]{img/simple_process}
   \caption{Simplified manufacturing process}
   \label{fig:simple_process}
 \end{figure}
@@ -182,7 +182,7 @@ The gels are first mixed as a base and then separately flavored and tapped into 
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{img/context_diagram.pdf}
+  \includesvg[width=\linewidth, inkscapelatex=false]{img/context_diagram_1}
   \caption{Context diagram of system}
   \label{fig:context_diagram}
 \end{figure}
@@ -398,7 +398,7 @@ To illustrate the main functionalities of the gel production system and their re
 
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=\textwidth]{img/feature_model.pdf}
+  \includesvg[width=\textwidth, inkscapelatex=false]{img/feature_model_1}
   \caption{Feature model of systems}
   \label{fig:feature_model}
 \end{figure*}
@@ -416,7 +416,7 @@ Based on the feature model and the responsibility separation mentioned in System
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{img/architecture_overview.pdf}
+  \includesvg[width=\linewidth, inkscapelatex=false]{img/architecture_overview_1}
   \caption{Overview of system architecture}
   \label{fig:architecture_overview}
 \end{figure}
@@ -546,7 +546,7 @@ For each scenario in the experiment, two timestamps are saved: One before the se
 
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=\textwidth]{img/sequence_diagram.pdf}
+  \includesvg[width=\textwidth, inkscapelatex=false]{img/sequence_diagram}
   \caption{Sequence diagram for the experiment}
   \label{fig:sequence_diagram}
 \end{figure*}
@@ -569,20 +569,41 @@ Running the experiments for 10, 25, 50 and 100 machines resulted in 1000 data po
 
 QAS-5 concerns itself with the scalability of the system and shows how the system performs under increasing workloads. Logically an increased load should lead to an increased latency, as the PCS needs to handle more machines in the same timeframe. This was not the case for our experiment. As can be seen in Figure XX (BMO) in the column graph to the left, the median latency falls with an increased number of machines, while the mean latency increases by about 13\%. Furthermore, as can be seen from the boxplot on the right in Figure XX (BMO), most scenarios have a lower latency as the machine count increases.
 
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=\columnwidth]{img/results1.png}
+%   \caption{Graph for the mean and median latency (left) and box-plot of latency, excluding outliers (right) }
+%   \label{fig:results1}
+% \end{figure}
+
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\columnwidth]{img/results1.png}
-  \caption{Graph for the mean and median latency (left) and box-plot of latency, excluding outliers (right) }
-  \label{fig:results1}
+  \includesvg[width=\linewidth, inkscapelatex=false]{img/1_mean_median}
+  \caption{Graph for the mean and median latency}
+  \label{fig:mean_median}
 \end{figure}
 
 This initially suggests that the system is faster when more machines are present, however this does not paint the entire picture. When looking at the max latency recorded in the tests and the number of datapoints over 50ms, a different trend emerges.
 
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=\columnwidth]{img/results2.png}
+%   \caption{Max latency and data points over 50ms}
+%   \label{fig:results2}
+% \end{figure}
+
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\columnwidth]{img/results2.png}
-  \caption{Max latency and data points over 50ms}
-  \label{fig:results2}
+  \includesvg[width=\linewidth, inkscapelatex=false]{img/2_boxplot}
+  \caption{Boxplot of latency, excluding outliers}
+  \label{fig:boxplot}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includesvg[width=\linewidth, inkscapelatex=false]{img/3_max_and_readings_over_50}
+  \caption{Max latency and datapoints over 50ms}
+  \label{fig:outliers}
 \end{figure}
 
 As can be seen in Figure XX, the max latency increases as more machines are present. The same trend holds when looking at the number of datapoints with a value of more than 50ms. 
