@@ -1,1 +1,4 @@
-/src/kafka-setup.sh text eol=lf
+# Set line endings for .sh-scripts to LF, even on Windows. Otherwise, execution within Docker fails.
+# See https://help.github.com/articles/dealing-with-line-endings/
+# From https://stackoverflow.com/questions/29603737/bash-seamlessly-run-scripts-with-crlf-line-endings
+*.sh text eol=lf

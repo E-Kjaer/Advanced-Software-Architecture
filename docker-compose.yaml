@@ -1,7 +1,7 @@
 services:
   redis:
     image: redis:latest
-    container_name: my-redis
+    container_name: redis
     ports:
         - '6379:6379'
     volumes:
@@ -14,7 +14,18 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
-    
+
+  redis-init:
+    image: redis:latest
+    container_name: redis_init
+    volumes:
+      - ./src/scripts/redis-setup.sh:/scripts/redis-setup.sh:ro
+    entrypoint: [ "/bin/bash", "/scripts/redis-setup.sh" ]
+    restart: on-failure:5
+    depends_on:
+      redis:
+        condition: service_healthy
+
   # The Kafka-setup follows the official guide: https://hub.docker.com/r/apache/kafka
   kafka:
     image: apache/kafka:4.4.0
@@ -56,7 +67,7 @@ services:
     image: apache/kafka:4.4.0
     container_name: kafka_init
     volumes:
-      - ./src/kafka-setup.sh:/scripts/kafka-setup.sh:ro
+      - ./src/scripts/kafka-setup.sh:/scripts/kafka-setup.sh:ro
     entrypoint: [ "/bin/bash", "/scripts/kafka-setup.sh" ]
     restart: on-failure:5
     depends_on:
@@ -74,8 +85,8 @@ services:
     environment:
       MACHINE_ID: 1
     depends_on:
-      kafka-init:
-        condition: service_completed_successfully
+      coordination-system:
+        condition: service_started
 
   tapper-2:
     container_name: tapper_2
@@ -88,8 +99,8 @@ services:
     environment:
       MACHINE_ID: 2
     depends_on:
-      kafka-init:
-        condition: service_completed_successfully
+      coordination-system:
+        condition: service_started
 
   tapper-3:
     container_name: tapper_3
@@ -102,8 +113,8 @@ services:
     environment:
       MACHINE_ID: 3
     depends_on:
-      kafka-init:
-        condition: service_completed_successfully
+      coordination-system:
+        condition: service_started
 
   sealer:
     container_name: sealer
@@ -119,8 +130,8 @@ services:
       BENCHMARK_WARMUP_MS: ${BENCHMARK_WARMUP_MS:-5000}
       RUN_ID: ${RUN_ID:-}
     depends_on:
-      kafka-init:
-        condition: service_completed_successfully
+      coordination-system:
+        condition: service_started
 
   coordination-system:
     container_name: pcs
@@ -134,8 +145,8 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:
-      redis:
-        condition: service_healthy
+      redis-init:
+        condition: service_completed_successfully
       kafka-init:
         condition: service_completed_successfully
 
