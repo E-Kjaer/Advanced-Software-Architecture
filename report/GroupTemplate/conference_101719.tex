@@ -188,7 +188,7 @@ The gels are first mixed as a base and then separately flavored and tapped into 
 \end{figure}
 
 The production managers interact with the system to execute productions and communicate with external services such as the warehouse, machine suppliers and dashboard, which are in turn responsible for providing materials, fixing machines and displaying data for Business Intelligence. Our primary focus will be the production system and not communication with its dependencies.
-\subsection{Constraints}
+\subsection{Constraints}\label{sec:constraints}
 The architecture must support an Industry 4.0 production and therefore needs to live up to a set of constraints as defined in Table XX (BMO).
 
 \begin{table}[htbp]
@@ -257,7 +257,7 @@ Machine coordination will be handled by a Production Coordination System (PCS). 
 Finally a monitoring system is responsible for monitoring machine status and maintaining operational logs. This information supports maintenance requests and troubleshooting in collaboration with machine suppliers, while also providing general monitoring of the production process.
 
 \subsection{Use Case}
-A set of use cases were constructed based on the case and our interpretation of the system, giving insights into how the system will be used and its internal interactions. Table (BMO) to (BMO) shows the primary use cases of the Industry 4.0 system with one use case for each subsystem. The rest of the use cases can be found in Appendix (BMO).
+A set of use cases were constructed based on the case and our interpretation of the system, giving insights into how the system will be used and its internal interactions. Table (BMO) to (BMO) shows the primary use cases of the Industry 4.0 system with one use case for each subsystem. The rest of the use cases can be found in Appendix (Section~\ref{sec:appendix}).
 
 The first use case, UC1, specifies how a Production Manager can schedule a new production run in the Scheduling System along with the expected steps taken to do it. This is the main use case for the Scheduling System where other use cases include deleting, updating production runs and checking the stock levels when scheduling.
 
@@ -332,7 +332,7 @@ Building upon the use cases, a table of requirements were derived. The Industry 
   \end{tabularx}
 \end{table}
 
-The non-functional requirements address Availability, Deployability, Configurability, and Safety aspects of the system. These were primarily elicited from the case constraints, seen in section XX (BMO). NFR4 is the exception as it addresses food safety by requiring that unsealed gel wrappers are not exposed to air for too long. This requirement is intended to minimize the risk of contamination and preserve product quality. It also acts as a timing constraint for the system, specifically in regards to the overload use case UC4, which attempts to address it by slowing down or halting the tappers until the sealer is caught up.
+The non-functional requirements address Availability, Deployability, Configurability, and Safety aspects of the system. These were primarily elicited from the case constraints, seen in Section~\ref{sec:constraints}. NFR4 is the exception as it addresses food safety by requiring that unsealed gel wrappers are not exposed to air for too long. This requirement is intended to minimize the risk of contamination and preserve product quality. It also acts as a timing constraint for the system, specifically in regards to the overload use case UC4, which attempts to address it by slowing down or halting the tappers until the sealer is caught up.
 
 \begin{table}[htbp]
   \centering
@@ -394,7 +394,7 @@ This section presents the architectural design and analysis of the system. The s
 
 \subsection{Feature model}
 
-To illustrate the main functionalities of the gel production system and their relations, a feature model was created, see Figure (BMO). The system is divided into the three main components previously defined in section (BMO). 
+To illustrate the main functionalities of the gel production system and their relations, a feature model was created, see Figure (BMO). The system is divided into the three main components previously defined in section~\ref{sec:sys_req}.
 
 \begin{figure*}[!t]
   \centering
@@ -412,7 +412,7 @@ The PCS includes a feature for handling the overload message. This feature is ei
 This separation of components improves modularity, making it easier to maintain and extend each part of the system separately.
 
 \subsection{Architecture}
-Based on the feature model and the responsibility separation mentioned in System Requirements (BMO), we decided to implement three services for central processing. These can be seen in Figure XX.
+Based on the feature model and the responsibility separation mentioned in System Requirements, Section~\ref{sec:sys_req}, we decided to implement three services for central processing. These can be seen in Figure XX.
 
 \begin{figure}[htbp]
   \centering
@@ -653,7 +653,7 @@ For practical implementation and experimentation we focused on the Production Co
 Name & Contribution\\
 \end{tabular}
 \newpage
-\section{Appendix}
+\section{Appendix} \label{sec:appendix}
 \usecase{UC-2}{Warn if scheduled production run is low on resources}
   {Production Manager, Scheduling System}
   {A new production is being planned and not enough resources are available.}
