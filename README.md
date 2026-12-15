@@ -2,6 +2,8 @@
 
 A simulated gel production line with one sealer and three tappers, coordinated by a Production Control System (PCS). When the sealer reports that it is overloaded, the PCS stops the tappers on the same line, and starts them again once the sealer has recovered. The project measures how long that reaction takes.
 
+Github link: https://github.com/E-Kjaer/Advanced-Software-Architecture
+
 ## How it works
 
 | Compose service | Source | Role |
