@@ -17,6 +17,7 @@
 \usepackage{amsthm}
 %\usepackage[english]{babel}
 \usepackage{pifont} % checkmarks
+\usepackage{svg}
 %\theoremstyle{definition}
 %\newtheorem{definition}{Definition}[section]
 
@@ -104,16 +105,15 @@
     \IEEEauthorblockN{
         Christina Gravy\IEEEauthorrefmark{1},
         David Frederik Hulstrøm\IEEEauthorrefmark{1},
-        Emil Kjær Fuglsang\IEEEauthorrefmark{1},
+        Emil Kjær Fuglsang\IEEEauthorrefmark{1}, \\
         Mads Bundgaard Jeppesen\IEEEauthorrefmark{1},
         Maksymilian Grobicki-Madej\IEEEauthorrefmark{1},
     }
     \IEEEauthorblockA{
         University of Southern Denmark, SDU Software Engineering, Odense, Denmark \\
-        Email: \IEEEauthorrefmark{1} \textnormal{\{chgre23@student.sdu.dk,dahul23@student.sdu.dk,emfug23@student.sdu.dk,majep23@student.sdu.dk,mgrob26@student.sdu.dk\}}@mmmi.sdu.dk
+        Email: \IEEEauthorrefmark{1} \textnormal{\{chgre23,dahul23,emfug23,majep23,mgrob26\}}@student.sdu.dk
     }
 }
-
 
 %%%%
 
@@ -146,116 +146,120 @@
 \maketitle
 \IEEEpubidadjcol
 \begin{abstract}
-%%%%%%%%%%%%%%%%%% Max 970 signs without space %%%%%%%%%%%%%%%%%%
-% Intro
 
-% Gab
-    
-% Aim 
-
-% Method
-
-% Results 
-
+This paper describes the design of a software system architecture for an Industry 4.0 energy gel production environment through a systematic process of modelling, implementation, measurement, and evaluation. The main quality attributes that are prioritised in the architecture are scalability, availability and performance. 
+The paper investigates how different architectural approaches can support the system requirements, what architectural trade offs arise from the chosen technology, and which system properties can be formally specified, verified, and validated through V\&V.
+The system is examined using formal verification via UPPAAL and evaluated via an experiment to measure performance and scalability.
+ 
 \end{abstract}
 
 \begin{IEEEkeywords}
-Keyword1, Keyword2, Keyword3, Keyword4, Keyword5
+Keywords: Software Development, Software Architecture, Software Design, UPPAAL
 \end{IEEEkeywords}
 
 \section{Introduction and Motivation}
 %Introduction and motivate the problem
+With Industry 4.0 gaining ground in modern production facilities, there is a corresponding need to produce software systems for them. Industry 4.0 is the term for the trend of connecting physical equipment with digital systems, sensors, data, AI and cloud technologies. The goal of Industry 4.0 is to create more intelligent and responsive operations to improve production\cite{industry40IBM}.
 
-The structure of the paper is as follows. 
-Section \ref{sec:problem} outlines the research question and the research approach. 
-%to analyze the research question and evaluate our results.
-Section \ref{sec:related_work} describes similar work in the field and how our contribution fits the field.
-Section \ref{sec:use_case} presents a production reconfiguration use case.
-The use case serves as input to specify a reconfigurability QA requirement in Section \ref{sec:qas}.
-Section \ref{sec:middleware_architecture} introduces the proposed reconfigurable middleware software architecture design.
-Section \ref{sec:evaluation} evaluates the proposed middleware on realistic equipment in the I4.0 lab and analyzes the results against the stated QA requirement.   
+The heterogenous nature of Industry 4.0, with different kinds of devices, machines and communication channels, requires many architectural decisions. The aim of this paper is to present a software architecture for a sports nutrition factory, producing energy gels. 
 
-% Placeholder text
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+While the end result is an architecture, the paper focuses on documenting the process of creating that architecture. This is done by documenting design decisions based on the identified quality attributes, constraints, assumptions etc. Additionally the process and reasoning for how the architecture is verified and validated is presented through modelling and experiments.
 
 \section{Problem and Approach}
+This paper wishes to explore how a greenfield Industry 4.0 system can be designed, modeled, and tested to see how it would work in a real-life scenario. The goal is to give insights into the process of developing an architecture and weighing the trade-offs when making decisions. 
+\subsection{Case}
+The specific case is a software system for a fictional sports nutrition factory whose main product is energy gels. 
+The manufacturing process is simplified in Figure \ref{fig:simple_process}.
 
-\label{sec:problem}
-\emph{Problem.}
+\begin{figure}[htbp]
+  \centering
+  \includesvg[width=\linewidth, inkscapelatex=false]{img/simple_process}
+  \caption{Simplified manufacturing process}
+  \label{fig:simple_process}
+\end{figure}
+
+The gels are first mixed as a base and then separately flavored and tapped into wrappers. These wrappers are then held until the sealer is ready to seal them, after which they are finally packaged for distribution. The goal of this paper is to create an architecture for the software necessary to support the manufacturing. Concretely, the software for the production system is responsible for the production runs as well as communicating with external services. This division of responsibility is depicted in the context diagram in Figure~\ref{fig:context_diagram}.
+
+\begin{figure}[htbp]
+  \centering
+  \includesvg[width=\linewidth, inkscapelatex=false]{img/context_diagram_1}
+  \caption{Context diagram of system}
+  \label{fig:context_diagram}
+\end{figure}
+
+The production managers interact with the system to execute productions and communicate with external services such as the warehouse, machine suppliers and dashboard, which are in turn responsible for providing materials, fixing machines and displaying data for Business Intelligence. Our primary focus will be the production system and not communication with its dependencies.
+\subsection{Constraints}\label{sec:constraints}
+The architecture must support an Industry 4.0 production and therefore needs to live up to a set of constraints as defined in Table~\ref{tab:constraints}.
+
 \begin{table}[htbp]
   \centering
-  \caption{Functional Requirements}
-  \label{tab:functional_requirements}
+  \caption{Constraints}
+  \label{tab:constraints}
   \footnotesize
   \renewcommand{\arraystretch}{1.3}
   \begin{tabularx}{\columnwidth}{|U|B|}
     \hline
-    \rowcolor{ucgray}\textbf{ID} & \textbf{Functional Requirement} \\ \hline
-    FR-1 & Production software must be able to exchange and coordinate information to execute a production and change production. \\ \hline
-    FR-2 & Routine machine data is sent to machine suppliers every 12 hours. \\ \hline
-    FR-3 & A maintenance request is sent to a machine supplier if a machine breaks. \\ \hline
-    FR-4 & The coordination system can accommodate machines slowing down or halting. \\ \hline
-    FR-5 & The production system can produce 3 different flavoured gels simultaneously. \\ \hline
-    FR-6 & A resource order is sent when the warehouse stock levels are low. \\ \hline
-    FR-7 & Product manager can schedule a production run. \\ \hline
+    \rowcolor{ucgray}\textbf{ID} & \textbf{Constraints} \\ \hline
+    CON-1 & Production Software must run 24/7 \\ \hline
+    CON-2 & Production Software must be continuously deployable \\ \hline
+    CON-3 & Production software must be able to exchange and coordinate information to execute a production and change production \\ \hline
+    CON-4 & Users interact with the production software through a web browser \\ \hline
   \end{tabularx}
 \end{table}
 
-\begin{table}[htbp]
-  \centering
-  \caption{Non-Functional Requirements}
-  \label{tab:non_functional_requirements}
-  \footnotesize
-  \renewcommand{\arraystretch}{1.3}
-  \begin{tabularx}{\columnwidth}{|U|B|}
-    \hline
-    \rowcolor{ucgray}\textbf{ID} & \textbf{Non-Functional Requirement} \\ \hline
-    NFR-1 & Production software must run 24/7. \\ \hline
-    NFR-2 & Production software must be continuously deployable. \\ \hline
-    NFR-3 & The production software should be reconfigurable. \\ \hline
-    NFR-4 & Unsealed gel wrappers are not exposed to the air for longer than 10 minutes. \\ \hline
-    NFR-5 & Production software’s SLA at 99.9\% \\ \hline
-  \end{tabularx}
-\end{table}
+These constraints act as non-negotiable requirements, as we deem them essential to a well-working Industry 4.0 production system, regardless of our specific system requirements.
 
-\emph{Research questions:}
+\subsection{Research questions}
+The paper will answer the following questions:
 \begin{enumerate}
-    \item  
-    \item 
+    \item  How can different architectures support the stated system requirements?
+    \item  Which architectural tradeoffs must be taken due to the technology choices?
+    \item  Which properties can be formally specified, verified and validated, what are the results, and how can the architecture be refined and improved based on the V\&V results?
 \end{enumerate}
 
-\emph{Approach.}
-The following steps are taken to answer this paper's research questions: 
+\subsection{Approach}
+The following steps are taken to answer this paper’s research question.
 \begin{enumerate}
-    \item 
+    \item Research related work.
+    \item Specify the system through requirements, use cases and Quality Attribute Scenarios.
+    \item Design the system through requirement-, feature- and analysis models.
+    \item Verify the system design using formal verification and validation.
+    \item Evaluate the architecture using an experiment.
 \end{enumerate}
 
-% Placeholder text
-Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.
+Related work is researched to find relevant studies that can help guide the direction of this paper. The related work was found via the Scopus database with the search string: "Industry 4.0" AND "Architecture" AND "Case study", searching for articles in the years 2020-2026. Relevant articles were chosen based on their title and abstract.
+
+The system is specified through requirements, use cases and Quality Attribute Scenarios (QAS) to specify the characteristics and assumptions in the system. Using these requirements, it is possible to start designing the system using feature- and analysis models. These models can then be verified using formal verification and validation to prove whether the system satisfies the requirements. The architecture will subsequently be implemented and evaluated through an experiment to empirically assess it.
+
 
 \section{Related work}
 \label{sec:related_work}
-This Section addresses existing contributions by examining xxx in the I4.0 domain. 
-In total, x papers are investigated. 
 
-In \cite{Wan2019Reconfigurable}, experiences are elaborated on a three-layer architecture of a reconfigurable smart factory for drug packing in healthcare I4.0. 
+Ten papers addressing software architectures for Industry 4.0 systems were selected, following the search method described in the Approach section. These were then analysed in further detail, with three of them being particularly relevant for our case. Often the articles have a specific focus or goal with the architecture, e.g. the planning process or maintenance. 
 
-The paper \cite{Yazen2010Ontology} proposes an ontology agent-based architecture for inferring  new configurations to adapt to changes in manufacturing requirements and/or environment.
+\cite{Oluyisola2021} describes the theoretical background of Smart Production Planning and Control (PPC) systems. It describes how Smart Production Planning uses various data sources, experiences and machine learning to further improve productivity. The article’s primary focus is on the planning and machine learning part of the process. It focuses on improving productivity by planning batches more smartly. It presents a loosely coupled, service-oriented architecture to address the business requirement for a short-term, multi-criteria and event-driven production planning and control solution. 
 
-In \cite{Leitao2016Specification,Angione2017Integration} an architecture for a reconfigurable production system is specified.
-Two objectives for reconfiguration and how they can be reached are described.
+\cite{vanGeest2021} is a case study, describing the design of a reference architecture for developing smart warehouses in industry 4.0. The focus of the article is on the process of eliciting the key concerns that the resulting architecture should consider. It describes a domain-driven design approach, uses different architectural viewpoints for documenting the architecture and finally uses architecture design knowledge to produce the reference architecture. 
 
-Several papers \cite{Koren1999Reconfigurable,Koren2010Design,Bortolini2018Reconfigurable} describe reconfigurable manufacturing systems that are cost-effective and responsive to market changes.
+\cite{Bemthuis2020} is a literature review with the purpose of extracting architectural requirements for systems with emergent behaviours. The focus is on addressing the need for adequate reactions to disruptions. The proposed architecture consists of a hybrid software architecture, combining autonomous systems with centralized coordination. Each subsystem manages its own business logic, while a central system handles monitoring and coordination of overall system behaviour. The system emphasizes modularity, interoperability and configurable business rules to enable flexible communication and decision making.
 
-All contributions provide valuable knowledge about reconfiguration but lack a study of the software architecture perspective that specifies a quantifiable reconfigurability architectural requirement, a software architecture that adopts the architectural requirements, and evaluates the architectural requirement. 
+According to our literature analysis conducted in this section, there is no literature that presents a reference architecture for gel production, to the best of our knowledge. 
 
-% Placeholder text
-At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident. Similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga.
+\section{System Requirements}
+\label{sec:sys_req}
+The production should fulfill a number of requirements to address customer needs and function accordingly. These requirements are derived from use cases, which describe the intended functionality of the system. By extracting requirements from the use cases, the expected functionality is explicitly defined, providing a clear basis for system verification.
 
-\section{Use Case}
-\label{sec:use_case}
-This Section introduces the use cases.
-Tables~\ref{tab:UC-1}--\ref{tab:UC-7} present the use cases.
+From the case, we identified three main responsibilities: scheduling productions, ensuring they run problem-free and monitoring the machines. This resulted in three abstract subsystems being created. 
+
+Allocation of production runs is handled by a scheduling system which can plan and assign them to specific dates and times. It also manages and keeps track of resources required for each production run, ensuring the necessary resources are available before a production can be scheduled.
+Machine coordination will be handled by a Production Coordination System (PCS). It ensures the individual machines operate in the correct sequence and work together to complete a production run.
+
+Finally a monitoring system is responsible for monitoring machine status and maintaining operational logs. This information supports maintenance requests and troubleshooting in collaboration with machine suppliers, while also providing general monitoring of the production process.
+
+\subsection{Use Case}
+A set of use cases were constructed based on the case and our interpretation of the system, giving insights into how the system will be used and its internal interactions. Tables~\ref{tab:UC-1},~\ref{tab:UC-4} and ~\ref{tab:UC-5} shows the primary use cases of the Industry 4.0 system with one use case for each subsystem. The rest of the use cases can be found in Appendix (Section~\ref{sec:appendix}).
+
+The first use case, UC1, specifies how a Production Manager can schedule a new production run in the Scheduling System along with the expected steps taken to do it. This is the main use case for the Scheduling System where other use cases include deleting, updating production runs and checking the stock levels when scheduling.
 
 \usecase{UC-1}{Schedule Production Run}
   {Production Manager, Scheduling System}
@@ -271,6 +275,421 @@ Tables~\ref{tab:UC-1}--\ref{tab:UC-7} present the use cases.
   }
   {The schedule is updated and now includes the new production run. The planned use of resources is updated.}
 
+Use case 4 shows a scenario in which the production line is running, but due to an imbalance in the processing rates of the machines, one of them ends up being overloaded. The Production Coordination System then needs to handle this by halting the upstream machine.
+
+\usecase{UC-4}{Overload causes slow-down for tapping}
+  {Gel Tapper, Gel Sealer, Production Coordination System (PCS)}
+  {Flavoured gel is mixed and ready to be tapped into wrappers. The sealer is in an overload state.}
+  {%
+    \begin{ucsteps}
+      \item Sealer sends OVERLOAD message.
+      \item Production Coordination System captures OVERLOAD message.
+      \item PCS sends a HALT message to the tapping station.
+      \item Tapping station halts to avoid exposed gels.
+      \item Sealer sends READY message.
+      \item PCS captures READY message and sends START message to tapping station.
+      \item Tapping station resumes action.
+    \end{ucsteps}%
+  }
+  {Normal production is resumed.}
+
+Use case 5 describes a scenario for the Monitoring System, where the system is able to detect a machine failure and act upon it by sending an automatic repair request to the relevant machine supplier.
+
+\usecase{UC-5}{Handle machine failure}
+  {Monitoring System, Machine Supplier}
+  {A machine is malfunctioning.}
+  {%
+    \begin{ucsteps}
+      \item A machine stops sending sensor data or is unresponsive.
+      \item The error is detected by the Monitoring System.
+      \item A maintenance or repair request is sent to the machine supplier.
+      \item Confirmation message is sent by the machine supplier.
+      \item A trigger message for swapping to a spare machine in the production line.
+    \end{ucsteps}%
+  }
+  {Production continues as normal, with the malfunctioning machine being swapped out.}
+
+The use cases provide an overview of the expected responsibilities of the subsystems and can be used to elicit requirements.
+\subsection{Functional and Non-functional requirements}
+Building upon the use cases, a table of requirements were derived. The Industry 4.0 business case also included some constraints which were translated to formal requirements. The functional requirements and non-functional requirements for the system can be seen in Table~\ref{tab:functional_requirements} and Table~\ref{tab:non_functional_requirements} respectively.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Functional Requirements}
+  \label{tab:functional_requirements}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\columnwidth}{|U|B|}
+    \hline
+    \rowcolor{ucgray}\textbf{ID} & \textbf{Functional Requirement} \\ \hline
+    FR-1 & Production software must be able to exchange and coordinate information to execute a production and change production. \\ \hline
+    FR-2 & Routine machine data is sent to machine suppliers every 12 hours. \\ \hline
+    FR-3 & A maintenance request is sent to a machine supplier if a machine breaks. \\ \hline
+    FR-4 & The Production Coordination System can halt upstream machines if the max capacity is reached for a downstream machine. \\ \hline
+    FR-5 & The production system can produce 3 different flavoured gels simultaneously. \\ \hline
+    FR-6 & A resource order is sent when the warehouse stock levels are low. \\ \hline
+    FR-7 & Product managers can schedule a production run. \\ \hline
+  \end{tabularx}
+\end{table}
+
+The non-functional requirements address Availability, Deployability, Configurability, and Safety aspects of the system. These were primarily elicited from the case constraints, seen in Section~\ref{sec:constraints}. NFR4 is the exception as it addresses food safety by requiring that unsealed gel wrappers are not exposed to air for too long. This requirement is intended to minimize the risk of contamination and preserve product quality. It also acts as a timing constraint for the system, specifically in regards to the overload use case UC4, which attempts to address it by slowing down or halting the tappers until the sealer is caught up.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Non-Functional Requirements}
+  \label{tab:non_functional_requirements}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\columnwidth}{|U|B|}
+    \hline
+    \rowcolor{ucgray}\textbf{ID} & \textbf{Non-Functional Requirement} \\ \hline
+    NFR-1 & Production software must run 24/7. \\ \hline
+    NFR-2 & Production software must be continuously deployable. \\ \hline
+    NFR-3 & The production software should be reconfigurable. \\ \hline
+    NFR-4 & Unsealed gel wrappers are not exposed to the air for longer than 10 minutes. \\ \hline
+    NFR-5 & Production software’s SLA at 99.9\% \\ \hline
+    NFR-6 & Production software must not able to enter a deadlocked-state. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{Quality Attribute Scenario}
+\label{sec:qas}
+In addition to the requirements and use cases, quality attribute scenarios (QAS) were created to further specify the non-functional requirements with concrete, and measurable terms. The primary QASs are presented in Table~\ref{tab:QAS}. This paper focuses on the UC4 use case in relation to the performance quality attribute scenario QAS-6, while also evaluating the UC6 use case in relation to scalability, as defined by QAS-5.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Quality Attribute Scenarios}
+  \label{tab:QAS}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  % Columns: ID (narrow, gray) | QA | Scenario (takes remaining width) | Associated Use Case
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\columnwidth}{|>{\columncolor{ucgray}\bfseries\raggedright\arraybackslash}p{0.10\columnwidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.20\columnwidth}|Y|>{\raggedright\arraybackslash\hspace{0pt}}p{0.12\columnwidth}|}
+    \hline
+    \rowcolor{ucgray}\textbf{ID} & \textbf{QA} & \textbf{Scenario} & \textbf{Assoc.\ UC or CON} \\ \hline
+    QA-2 & Availability & Upon a machine failing, it should be detected within 100 ms and a repair request sent within 50 ms of detecting the failure. & UC-5 \\ \hline
+    QA-3 & Availability & Production software’s SLA at 99.9\% availability. & All \\ \hline
+    QA-4 & Availability & Upon a software system failure a replacement service is running within 1 minute. & All \\ \hline
+    QA-5 & Scalability & The system will initially support metrics ingestion from 50 machines and should be capable of handling metrics from up to 500 machines without increasing average latency by more than 25\% and the P95 by 200\%. & UC-6 \\ \hline
+    QA-6 & Performance & The condition of the gel sealer is monitored and upon getting overloaded, a message is processed (Production Coordination System receives a message and generates a message which is received by the machine) within 1s. & CON-4 \\ \hline
+    QA-10 & Interoperability & Machines and services can communicate regardless of their protocol without changes to the existing software. & All \\ \hline
+    QA-11 & Modifiability & New machines can be integrated into the existing system, without changing the current software. & All \\ \hline
+    QA-12 & Safety & Unsealed gels are never exposed for more than 10 minutes. & UC-4 \\ \hline
+  \end{tabularx}
+\end{table}
+
+For the timings in the QASs, we tried to find industry standards but were unsuccessful. As the business case is fictional, we instead assumed values that seemed realistic to the best of our knowledge.
+
+% Description of the overall architecture designs
+% Argue for tactics used to archieve the QASes
+% Discuss the trade-offs
+\section{Design and Analysis Modelling}
+\label{sec:design_and_analysis_modelling}
+
+This section presents the architectural design and analysis of the system. The section will cover the overall architecture, the design decisions and tactics used to ensure that the QAS are fulfilled, and what technologies are selected to support this. 
+
+\subsection{Feature model}
+
+To illustrate the main functionalities of the gel production system and their relations, a feature model was created, see Figure~\ref{fig:feature_model}. The system is divided into the three main components previously defined in Section~\ref{sec:sys_req}.
+
+\begin{figure*}[!t]
+  \centering
+  \includesvg[width=\textwidth, inkscapelatex=false]{img/feature_model_1}
+  \caption{Feature model of systems}
+  \label{fig:feature_model}
+\end{figure*}
+
+The Scheduling System’s core functionality is the Scheduling feature, which can be implemented in different ways. A basic implementation could assign a specific production run to a predefined time slot. A more advanced approach would attempt to schedule in parallel, optimizing machine utilization by overlapping different stages of production runs if possible. It also includes production estimation as an optional feature to support more accurate production planning.
+
+When the Monitoring System detects a failure, the production line must either remain operational and request maintenance, or halt for more critical issues. Another feature of the Monitoring System is overload detection. If a sealer machine gets overloaded with more gel packets than its capacity, the monitoring system must detect the overload and notify of this. 
+
+The PCS includes a feature for handling the overload message. This feature is either a simple halt of the tappers until the sealer has caught up, or an adaptive approach which slows down the appropriate machines to match the sealer's throughput.
+
+This separation of components improves modularity, making it easier to maintain and extend each part of the system separately.
+
+\subsection{Architecture}
+Based on the feature model and the responsibility separation mentioned in System Requirements, Section~\ref{sec:sys_req}, we decided to implement three services for central processing. These can be seen in Figure~\ref{fig:architecture_overview}.
+
+\begin{figure}[htbp]
+  \centering
+  \includesvg[width=\linewidth, inkscapelatex=false]{img/architecture_overview_1}
+  \caption{Overview of system architecture}
+  \label{fig:architecture_overview}
+\end{figure}
+
+The three main services: Monitoring System, Scheduling System and Production Coordination System act as centralized processing, responsible for operating the Industry 4.0 production. We chose to do centralized processing as this can work with simpler and less expensive machines and allows the processing to combine information from multiple different machines. The communication between services and machines is handled through a message bus. This choice will be explained in the following section about tactics.
+
+\subsection{Performance}
+
+It is imperative that the architecture provides an environment in which performance requirements described in QAS-6 and QAS-7 are met, while also contributing to other time-sensitive quality attributes, such as Availability. 
+
+\subsubsection{Tactics for Concurrency}
+Using an intermediary such as a message bus allows services to operate concurrently and independently. Each application can process incoming messages at its own rate without being directly dependent on the availability or processing speed of other services. By doing so, we have to take into consideration possible race conditions and deadlocks occurring when accessing resources shared between systems, as opposed to a completely serial execution.
+
+\subsubsection{Modifiability}
+The architecture needs to support reconfiguring the machines and for them to communicate regardless of their protocol following QAS-10 and QAS-11. Tactics were therefore used to satisfy our requirements for Modifiability, Interoperability and Reconfigurability.
+
+\subsubsection{Tactics for Reducing Coupling}
+As the system expands with more machines, the number of connections that need to be managed increases. This can become complex to manage and using an intermediary can help by decoupling them. A publish/subscribe bus is a good candidate as it helps decouple the machines and abstract away knowledge of who consumes the data. It can have a potential performance impact, depending on the technology and added complexity. Using a bus will allow for asynchronous communication, which allows services to keep running, but gives no feedback whether the consumer received the message compared to direct synchronous communication.
+
+Encapsulation will be used by putting systems in containers. This reduces the coupling between services further and allows for them to be developed independently of each other if a contract has been established. Using containers can complicate communication and deployment compared to a monolithic architecture, but it allows for portability, scalability and higher availability.
+
+\subsubsection{Tactics for Deferring Binding}
+A problem with adding new machines to the production line is that the system needs to know about it and preferably without needing to restart the system, following QAS-3. This can be achieved by deferring binding of its configuration to runtime. Concretely, a configuration needs to be read regularly to gain knowledge of the machines present and their position in production lines. The architecture will utilize a key-store database as it will allow for complex configurations, customizability and availability. The trade-off is increased complexity, a performance loss and harder deployment compared to using a standalone config file.
+
+\subsection{Availability}
+To ensure the system fulfills our requirement of availability we used several tactics to enable the system to prevent or endure system faults. 
+
+\subsubsection{Tactics for detecting faults}
+To monitor the system, we employ heartbeats, a periodic message exchange. Each of the machines and subsystems should send heartbeats, allowing the Monitoring System to detect failures in the absence of heartbeats. There is a tradeoff when using heartbeats, as increasing the rate of heartbeats being sent also increases the load on the system. This has the consequence of performance loss. 
+
+Additionally, the system will use condition monitoring to check if machines are in a bad state. In our experiment we focus on the monitoring and handling of the sealer reaching an overload state. 
+
+
+\subsubsection{Tactics for recovering from faults}
+Once error messages are detected, the faulty stage is recovered from, by having the production coordination system send commands to relevant parts of the system. The commands are defined in business rules, stored in the config database. For example in the case of overload, machines upstream are told to halt their actions.
+
+\subsection{Technology}
+To implement the chosen architecture, the technology needs to support the tactics we decided to implement.
+
+\subsubsection{Message Bus}
+
+A message bus must be able to satisfy most of the Quality Attribute Scenarios, especially QAS-1, QAS-2, QAS-5 and QAS-6. Based on this, Kafka was chosen for providing real-time message processing, due to it being industry standard for scalable, low-latency middleware.
+
+Kafka timestamps every message, making it easy to monitor whether the latency goals for the aforementioned QASs are met. It can also persist log data as a way of providing data redundancy and resilience. Kafka’s replay functionality provides fault tolerance by allowing messages to be reprocessed in the event of consumer failures. This in turn allows for smooth systems coordination and communication. By being a language independent integration layer, Kafka directly provides the environment to meet QAS-10 and QAS-11.
+
+Rejected alternatives were MQTT and RabbitMQ, due to concerns of scalability in a production-grade environment\cite{wehner2026}, as well as lesser familiarity with the technology, in comparison to Kafka. The trade-off for this choice is losing the smaller protocol overhead of MQTT, which has value in places of limited network resources, such as factories.
+
+Redpanda was considered for its setup simplicity (single binary file, no JVM to fine-tune), similarity to Kafka (implements the Kafka API and protocol) and lower latency than Kafka, but was ultimately rejected, because the latency claims were mostly backed by edge cases\cite{mutai2026}.
+ 
+
+\subsubsection{Database}
+
+Redis was selected for the configuration database due to its high performance and efficient data lookup. It is used to store the configurations for the PCS. This includes an overview of the machines as well as rules for how messages should be handled. Redis is a key-value in-memory database, which allows for fast retrievals with a time-complexity of O(1)\cite{redisGet}. The constant time-complexity allows it to remain fast as the number of configs grows, e.g. 10 configs and 1000 configs should result in the same retrieval time of a single config. What it imposes on us is the necessity to actively use RAM memory which is more limited than simple disk storage used in slower, traditional Relational Database Management Systems (RDBMS), for example, PostgreSQL. We also sacrifice data persistence, as RAM is volatile.
+
+\subsubsection{Containerization}
+In order for the system architecture to fulfill QAS-3, QAS-4 and QAS-5, Docker was chosen to containerize the solution. Docker simplifies horizontal and vertical scaling by enabling dynamic changes in the amount of applications deployed and resources allocated to them. Docker’s configurable restart policies allow the failed containers to be automatically recovered. Its simple health checks enable monitoring of container health and help to identify potential failures. A hybrid approach of using both containers and Virtual Machines could also be considered. This would provide better isolation and therefore security for the most essential systems.
+
+Kubernetes was discarded for the prototyping phase, as its benefits don’t outweigh the complexity of its initial setup and configuration. It is however considered a future replacement for manually deploying the Docker containers as the architecture grows in complexity and amount of applications, as it offers more advanced orchestration capabilities, automated scaling and more customizable health checks. 
+
+\subsubsection{Programming Language}
+
+Python was chosen as the development language for the PCS due to its simplicity, enabling fast architecture prototyping. It is not the most performance-oriented language, but the PCS does not require advanced enough calculations to be concerned with it as a bottleneck. Because of the loose coupling between main systems achieved by having a common message bus, choosing Python for PCS does not limit our options for other systems.
+
+Alternatives such as Java or Go were considered, for either performance possibilities or Kafka being a Java native tool, but were ultimately not selected, as it would slow down prototype implementation, due to higher language complexity.
+
+\section{Formal verification and validation}
+\label{sec:formal_v_and_v}
+
+The design- and analysis-model shows the structure and relations of the conceptual system, but does not prove that it fulfills the requirements. The architecture is therefore modelled in UPPAAL to validate and verify its properties through Computational-Tree Logic (CTL) queries. This allows for adjustments to the architecture and to check that it complies with potential governance requirements before it gets implemented and thereby avoids a costly rework. 
+
+The system in UPPAAL consists of a network of 5 timed automata (TAs) composed of 3 gel tappers, one gel sealer and the Production Coordination System. This represents a small part of the whole production line as it focuses on QAS-6 e.g. the Production Coordination System being able to react quickly when the gel-sealer is overloaded. This will in part also validate and verify requirements FR4, FR5 and NFR4 as it demonstrates that the the system can handle machines slowing down or halting (FR4) without having gels exposed for too long (NFR4, QAS-12) with several flavours being produced at once (FR5). It is important to note that the timing requirement of the PCS processing a message within 1 seconds cannot be tested using this tool, but it can check if the underlying logic and other constraints are sound.
+
+The TAs for the tappers and sealer can be seen in Figure~\ref{fig:automata2}. They are represented by the same general timed automaton. They have one clock, x and two states: Idle and Producing. They switch between the states when receiving either a start- or halt-signal from the PCS. In the Producing-state, a gel is produced if 5 or more ticks have passed, representing a periodic event. To avoid a deadlock, more than 20 ticks cannot pass without producing a gel, which is enforced using the state invariant. The ticks are based on the assumption that both machines take 5 ticks to run.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{img/automata2.png}
+  \caption{Timed automaton for the PCS}
+  \label{fig:automata2}
+\end{figure}
+
+The TA for the Production Coordination System represents the brains of the operation, coordinating the machines. There are six named states: Initial, NoGels, HasGels, StartSealer, StartTapper and Overload. Initially there are no gels in the system and it therefore starts the tappers by moving to NoGels. From there it waits for a gel to be produced before starting the sealer as it cannot operate otherwise. At this point, there are now gels in the system and it moves to the HasGels state.
+
+At this point, a new gel can either be tapped or sealed. If one is sealed, it is checked if there are no more gels and if so, the sealer is halted, waiting for more to be produced, otherwise it moves back to HasGels. Importantly, this state and others are Committed, so other actions cannot be performed in the meantime, but it also forces a signal to be sent if the edge contains one. If these were not present, the system could enter a deadlock or unintended states e.g. if a gel is produced while the logic for checking a sealed gel is occurring. This could misalign the count of gels and therefore the sealer could become Overloaded without it being detected. 
+
+If a gel is produced and a gel count of 20 is reached, all of the tappers are halted and the PCS enters the Overload state. From here, only the sealer can act and when it does, it lowers the gel count, so the tappers can start again. This represents the overload handling of the system and ensures the gel count can never become too high.
+
+
+
+To test the claims made and the properties in regards to the requirements, a series of CTL-queries were made to verify them. These queries and their relation to the requirements can be seen in Table~\ref{tab:vandv} along with an explanation.
+
+\begin{table}[htbp]
+    \centering
+    \caption{A table of the validation and verification of the required properties}
+    \label{tab:vandv}
+    \footnotesize
+
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\columnwidth}{|
+>{\hsize=0.55\hsize\linewidth=\hsize\raggedright\arraybackslash}X|
+>{\hsize=1.67\hsize\linewidth=\hsize\raggedright\arraybackslash}X|
+>{\hsize=1.67\hsize\linewidth=\hsize\raggedright\arraybackslash}X|
+>{\hsize=0.37\hsize\linewidth=\hsize\raggedright\arraybackslash}X|
+>{\hsize=0.74\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+        \hline
+        \rowcolor{ucgray}
+        \textbf{ID} & \textbf{Requirement property} & \textbf{ Query(UPPAAL Notation) } & \textbf{V\&V status} & \textbf{Linked RQ} \\ \hline
+         VV1 & The gels count should always be between 0 and 20. If higher, max capacity has been reached. & \texttt{A[] pcs.gels >= 0 \&\& pcs.gels <= 20} & Pass & FR4.1 \\ \hline
+         VV2 & The Overload state is reached when the system is at max capacity.  & \texttt{A[] (pcs.Overload imply pcs.gels == 20)} & Pass & FR4.1 \\ \hline
+         VV3 & The Overload state implies that the tappers are idle, making sure that no further gels are produced. & \texttt{A[] (pcs.Overload imply t1.Idle)} & Pass & FR4.1 \\ \hline
+         VV4 & The tappers only runs when the gels are under the max capacity e.g. not Overloaded. & \texttt{A[] (t1.Running imply pcs.gels ≤ 20)} & Pass & FR4.1 \\ \hline
+         VV5 & There should always be gels ready when the sealer runs. & \texttt{A[] (s.Running imply pcs.gels ≥ 0)} & Pass & NFR4 \\ \hline
+         VV6 & There should never be a deadlock. If there is, the gels will be exposed to the air for too long. & \texttt{A[] not deadlock} & Pass & FR8, NFR6 \\ \hline
+    \end{tabularx}
+\end{table}
+
+All of the requirements for the system, which can be represented in this part of the production line and network of timed automata, are satisfied. Importantly, the timed automata never enter a deadlock or unsafe states, meaning the production can continue as planned. The Overload-state is thoroughly tested to ensure that a downstream machine, the gel sealer, is never over max capacity and that the upstream machines are always halted before going over.
+
+\section{Evaluation}
+\label{sec:evaluation}
+We have chosen to evaluate QAS-5 and QAS-6, which handle an overload scenario for the gel sealer/tapper. The scenarios cover the main parts of our system: communication via bus to and from the machines and central processing in our Production Coordination System. Performance is one of the main priorities for our system. Scalability is also important as it ensures that the system keeps performing under increasing workloads. Concretely, performance ensures that gels are exposed to air less, while scalability allows the centralized PCS to handle more production lines without adding more resources. 
+
+\subsection{Experiment Design}
+\label{sec:design}
+
+For each scenario in the experiment, two timestamps are saved: One before the sealer sends the Overload message to Kafka and the other after the tapper receives the Halt message. This method determines the latency of transporting the message through Kafka, processing the message in the PCS and finally transporting the new message through Kafka again. A sequence diagram of the use case can be seen in Figure~\ref{fig:sequence_diagram}.
+
+\begin{figure*}[!t]
+  \centering
+  \includesvg[width=\textwidth, inkscapelatex=false]{img/sequence_diagram}
+  \caption{Sequence diagram for the experiment}
+  \label{fig:sequence_diagram}
+\end{figure*}
+
+In the experiment, the dependent variable will be the end-to-end latency for receiving, processing and transmitting messages. The independent variable will be the simulated number of machines communicating with the PCS. The concrete treatments for the experiment are simulating the load of 10, 25, 50 and 100 machines. These numbers are based on QAS-5, which states that the system should initially support the load from 10 machines and be able to scale up to 100 machines without increasing the average latency by more than 25\% or the P95 latency by more than 200\%.
+
+For the experiment, four machines are implemented. One is a sealer and the other three are tappers. The real production line contains 9 machines, which is rounded up to 10 in the initial test. The extra machines are simulated by decreasing the interval between heartbeats sent by the four machines. As the simulated number of machines increases, the interval between heartbeats is then further decreased.
+
+Although the experiment does not replicate a real production environment with multiple separate machines, it was still chosen to reflect the constraints of the experiment, which will be run on a single computer. In a real production environment, each machine adapter would run as embedded systems. Running 100 separate containers on one machine would introduce additional latency which would not accurately represent the business case. Therefore, increasing the message rate is a better representation for the load on the system.  
+
+\subsection{Experiment Setup}
+
+Each service in the system is containerized using Docker. They run as separate containers and are deployed using Docker Compose. Using Docker Compose allows for deploying multiple containers at once using one script and allows containers to wait for other containers to start. This is important as Kafka needs to be set up before the other services start.
+
+The experiment is run on a 2021 MacBook Pro M1 Pro with 16GB of RAM. An overload scenario is simulated 1000 times, and the end-to-end latency for each scenario is measured by the start and stop timestamps as visualized in Figure~\ref{fig:sequence_diagram}.
+
+\subsection{Experiment Results}
+
+Running the experiments for 10, 25, 50 and 100 machines resulted in 1000 data points for each test. Descriptive statistics were used to analyze and visualize the data. With regard to QAS-6, the target was for the end-to-end latency to be below 1s even when scaling up to 100 machines following QAS-5. In the highest load scenario with 100 machines simulating a load from 10 production lines, the max latency was 411ms, with the mean latency hovering around 10-13ms. Both these numbers are below the 1s threshold, thus fulfilling QAS-6 under the assumption that the system is scaled to 100 machines (QAS-5). 
+
+QAS-5 concerns itself with the scalability of the system and shows how the system performs under increasing workloads. Logically an increased load should lead to an increased latency, as the PCS needs to handle more machines in the same timeframe. This was not the case for our experiment. As can be seen in Figure~\ref{fig:mean_median} in the column graph to the left, the median latency falls with an increased number of machines, while the mean latency increases by about 13\%. Furthermore, as can be seen from the boxplot on the right in Figure~\ref{fig:boxplot}, most scenarios have a lower latency as the machine count increases.
+
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=\columnwidth]{img/results1.png}
+%   \caption{Graph for the mean and median latency (left) and box-plot of latency, excluding outliers (right) }
+%   \label{fig:results1}
+% \end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includesvg[width=\linewidth, inkscapelatex=false]{img/1_mean_median}
+  \caption{Graph for the mean and median latency}
+  \label{fig:mean_median}
+\end{figure}
+
+This initially suggests that the system is faster when more machines are present, however this does not paint the entire picture. When looking at the max latency recorded in the tests and the number of datapoints over 50ms, a different trend emerges.
+
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=\columnwidth]{img/results2.png}
+%   \caption{Max latency and data points over 50ms}
+%   \label{fig:results2}
+% \end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includesvg[width=\linewidth, inkscapelatex=false]{img/2_boxplot}
+  \caption{Boxplot of latency, excluding outliers}
+  \label{fig:boxplot}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includesvg[width=\linewidth, inkscapelatex=false]{img/3_max_and_readings_over_50}
+  \caption{Max latency and datapoints over 50ms}
+  \label{fig:outliers}
+\end{figure}
+
+As can be seen in Figure~\ref{fig:outliers}, the max latency increases as more machines are present. The same trend holds when looking at the number of datapoints with a value of more than 50ms.
+
+Referring back to QAS-5, the stated goal was for the mean latency not to increase with more than 25\% and the P95 to not increase by more than 200\%. The data shows an increase in the mean of 12,64\% and a decrease of 25\% in the P95 from 16ms to 12ms. These numbers thus confirm that QAS-5 is fulfilled.
+
+\section{Discussion}
+
+\subsection{Experiment}
+
+The results of the experiment do not align with our expectations. We expected the latency to increase significantly as the number of simulated machines increased. One explanation for this could be a side effect associated with Kafka. As the number of machines increases, so does the message rate. With a growing number of messages being sent through Kafka, more messages might be batched together allowing for fewer writes to disk. This would save time for the majority of messages, aligning with our results. Further adding to this effect is the fact that our PCS implementation is very simple. The logic for handling the incoming messages consists of fetching a config from Redis and sending out a new message based on this config. This is very effective and thus has the potential to make Kafka the bottleneck of the system. If this is the case, the mentioned side effect from Kafka could be amplified.
+
+\subsection{UPPAAL Modelling}
+
+The food safety aspect of our system with regards to not exposing the gels to air too long could have been valuable to model using UPPAAL. The tappers and sealer would be modelled based on assumptions of their production rate. This would allow us to check whether our timing requirement found in QAS-12 holds in all scenarios. Implementing it would be hard, as individual gels have to be simulated. This modelling would make more sense in a scenario where actual machines are used, lowering the need for assumptions.
+
+\section{Future Work}
+
+Future work should extend towards implementing and verifying the Monitoring and Scheduling systems. Although both systems have been conceptually designed and their intended responsibilities have been roughly outlined, their actual implementation and detailed behaviour have not yet been addressed. As a result, it prevents the complete validation of architectural requirements and the fulfilment of some of the Quality Attribute Scenarios.
+
+The architecture should be further developed to enable formal verification of QAS-12 and to ensure that its requirements are consistently satisfied. Given the food production domain in which the system operates, this scenario is of particular importance, as it directly relates to maintaining appropriate production conditions and product quality. Groundwork towards addressing this requirement has already been established through the experiment design, but the current architecture does not yet provide a means of formally verifying or guaranteeing that each open gel package remains open for a maximum of 10 minutes. The development should therefore focus on extending the architecture with mechanisms that enable continuous monitoring and verification of this time constraint.
+
+Another opportunity for improvement lies in Kubernetes implementation for container orchestration. Although Kubernetes was not adopted during architectural prototyping due to the additional setup complexity, its implementation could be explored as the architecture evolves. Future work could investigate the migration of the current deployment setup to Kubernetes, with particular focus on evaluating its impact on deployment management, system resilience, and resource utilisation.
+
+An interesting direction for improving the current architectural design would be to further develop the sensor data acquisition process. The design assumes that each production machine is equipped with multiple sensors, whose data is collected and aggregated by a dedicated Sensor Adapter. However the communication specifics of how the data flows from individual sensors to their respective adapters has not been defined. This is particularly relevant, as we assumed that production machines are dumb, and so they should only rely on simple microcontrollers with limited resources. By doing so, we could expand the scope of the current experiment to include the time required to transmit sensor data from individual sensors to the Sensor Adapters and get a more comprehensive view of end-to-end latency. 
+
+As Sensor Adapters are implemented as software components, introducing MQTT as an additional messaging layer between sensors and their respective adapters could provide a lightweight communication solution. MQTT is particularly suitable for resource-constrained devices due to its low protocol overhead and minimal bandwidth requirements, making it a reasonable choice for a factory environment where sensors may operate on devices with limited network and computation.
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+The primary objective of this project was to design a comprehensive system architecture for an Industry 4.0 production environment and address the defined research questions through a systematic process of modelling, implementation, measurement, and evaluation. The main quality attributes that were prioritised in the creation of this architecture is scalability, availability and performance. 
+
+The report describes different architectures and technologies that support the system requirements while addressing their trade offs. The modelling resulted in three systems: The Production Coordination System, Scheduling System and Monitoring System. The Production Coordination System is responsible for the coordination between the different production subsystems. The Scheduling System is responsible for scheduling production runs, and the Monitoring System for detecting overloads and collecting Business Intelligence metrics. Communication happens via a message bus, implemented with Apache Kafka
+
+For practical implementation and experimentation we focused on the Production Coordination System and Gel Sealer machine overload mechanism. These represent important aspects of production coordination and handling of abnormal operating conditions. Their behaviour and correctness were examined using formal verification via UPPAAL, while an experiment was designed and conducted to collect empirical data and evaluate the architecture's ability to satisfy latency and scalability related Quality Attribute Scenarios. The analyzed data, together with the formal verification results, provided a basis for evaluating the architecture's performance and determining its compatibility with the intended Industry 4.0 production environment.
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\vspace{12pt}
+
+\newpage
+\section*{Contributions}
+\begin{tabular}{l|p{0.6\linewidth}}
+Student & Responsibility\\ \hline
+Christina Grevy & Literature Analysis of related work\\ \hline
+David Frederik Hulstrøm & Kafka implementation, Tapper implementation\\ \hline
+Emil Kjær Fuglsang & Sealer implementation, Running experiment and data analysis of results\\ \hline
+Mads Bundgaard Jeppesen & Kafka implementation and setup-scripts, PCS implementation \\ \hline
+Maksymilian Grobicki-Madej & Search and select related work \\ \hline 
+All & Discussions regarding architecture, technology, verification and validation. Report.
+
+\end{tabular}
+
+\section*{Declaration of AI Usage}
+AI, specifically GitHub Copilot and Claude, was used extensively during the development of the code for the experiment. It was used to assist with code generation, docker files, and docker compose configuration.
+
+All AI-generated code was reviewed, and adapted to fit the experiment. We take full responsibility for the final implementation.
+
+\newpage
+\section{Appendix} \label{sec:appendix}
+\usecase{UC-2}{Warn if scheduled production run is low on resources}
+  {Production Manager, Scheduling System}
+  {A new production is being planned and not enough resources are available.}
+  {%
+    \begin{ucsteps}
+      \item Production Manager logs into the Scheduling System.
+      \item Production Manager selects the ”Schedule Production Run” option.
+      \item Production Manager inputs wanted batch production, larger than currently available resources. \rx %the steps should mirror uc1?
+      \item Production Manager selects appropriate time slot and resources.
+      \item The Scheduling System warns the Production Manager, and refuses to schedule the production.
+    \end{ucsteps}%
+  }
+  {The production run is not scheduled, and the Production Manager is notified.}
+
+\usecase{UC-3}{Production Coordination System sends Resource Order to Warehouse}
+  {Production Coordination System, Warehouse}
+  {Stock levels of a material is under threshold on the Production Line. No PENDING Resource order.}
+  {%
+    \begin{ucsteps}
+      \item A machine sends a low-stock message.
+      \item Monitoring System captures low-stock message.
+      \item Monitoring system checks if the material is PENDING from Warehouse.
+      \item The system requests new materials from warehouse. \rx %who is 'the system' - PCS?
+      \item Upon confirmation, the system marks the material PENDING. 
+    \end{ucsteps}%
+  }
+  {A resource order is sent to and confirmed by the warehouse. Production Manager is notified.}
 \usecase{UC-2}{Warn if scheduled production run is low on resources}
   {Production Manager, Scheduling System}
   {A new production is being planned and not enough resources are available.}
@@ -299,198 +718,22 @@ Tables~\ref{tab:UC-1}--\ref{tab:UC-7} present the use cases.
   }
   {A resource order is sent to and confirmed by the warehouse. Production Manager is notified.}
 
-\usecase{UC-4}{Overload causes slow-down for tapping}
-  {Gel Tapper, Gel Sealer, Production Coordination System (PCS)}
-  {Flavoured gel is mixed and ready to be tapped into wrappers. The sealer is in an overload state.}
-  {%
-    \begin{ucsteps}
-      \item Sealer sends OVERLOAD message.
-      \item Production Coordination System captures OVERLOAD message.
-      \item PCS sends a HALT message to the tapping station.
-      \item Tapping station halts to avoid generating unsealed, exposed gels.
-      \item Sealer sends READY message.
-      \item PCS captures READY message and sends START message to tapping station.
-      \item Tapping station resumes action.
-    \end{ucsteps}%
-  }
-  {Normal production is resumed.}
-
-\usecase{UC-5}{Handle machine failure}
-  {Monitoring System, Machine Supplier}
-  {A machine is malfunctioning.}
-  {%
-    \begin{ucsteps}
-      \item A machine stops sending sensor data or is unresponsive. \rx % sensor data - heartbeats?
-      \item The error is detected by the Monitoring System.
-      \item A maintenance or repair request is sent to the machine supplier.
-      \item Confirmation message is sent by the machine supplier.
-      \item A trigger message for swapping to a spare machine in the production line.
-    \end{ucsteps}%
-  }
-  {Production continues as normal, with the malfunctioning machine being swapped out.}
-
-\usecase{UC-6}{Logging machine metrics}
-  {Monitoring System, Machines}
-  {The machines are running.}
-  {%
-    \begin{ucsteps}
-      \item Timestamped metrics (Temperature, speed, etc.) are sent by the machines.
-      \item The Monitoring System captures and stores the events
-    \end{ucsteps}%
-  }
-  {Timestamped metrics are persisted.}
-
-\usecase{UC-7}{Sending routine data to the machine supplier}
-  {Machine supplier, Monitoring System}
-  {Machine data has been collected for 24 hours.}
-  {%
-    \begin{ucsteps}
-      \item Routine data is retrieved.
-      \item Routine data is aggregated.
-      \item The processed data is sent to the machine suppliers.
-    \end{ucsteps}%
-  }
-  {A notification is sent to the machine supplier.}
-
-% Placeholder text
-Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est, omnis dolor repellendus. Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae.
-
-\section{Quality Attribute Scenario}
-\label{sec:qas}
-This Section introduces the specified x QASes.
-The QASes are developed based on the use case.
-Table~\ref{tab:QAS} presents the QAS and Table~\ref{tab:constraints} lists the constraints.
-
 \begin{table}[htbp]
   \centering
-  \caption{Quality Attribute Scenarios}
-  \label{tab:QAS}
+  \caption{Quality Attribute Scenarios - Rest}
+  \label{tab:QAS_Appendix}
   \footnotesize
   \renewcommand{\arraystretch}{1.3}
   % Columns: ID (narrow, gray) | QA | Scenario (takes remaining width) | Associated Use Case
-  \setlength{\tabcolsep}{4pt}% tighter cell padding leaves more room for Scenario
+  \setlength{\tabcolsep}{4pt}
   \begin{tabularx}{\columnwidth}{|>{\columncolor{ucgray}\bfseries\raggedright\arraybackslash}p{0.10\columnwidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.20\columnwidth}|Y|>{\raggedright\arraybackslash\hspace{0pt}}p{0.12\columnwidth}|}
     \hline
     \rowcolor{ucgray}\textbf{ID} & \textbf{QA} & \textbf{Scenario} & \textbf{Assoc.\ UC or CON} \\ \hline
     QA-1 & Availability & When the stock level falls below the threshold, it is detected within 10s and a message is sent to the warehouse within 100 ms. & UC-3 \\ \hline
-    QA-2 & Availability & Upon a machine failing, it should be detected within 100 ms and a repair request sent within 50 ms of detecting the failure. & UC-5 \\ \hline
-    QA-3 & Availability & Production software’s SLA at 99.9\% availability. & All \\ \hline
-    QA-4 & Availability & Upon a software system failure a replacement service is running within 1 minute. & All \\ \hline
-    QA-5 & Scalability & The system will initially support metrics ingestion from 50 machines and should be capable of handling metrics from up to 500 machines without increasing average latency by more than 25\% and the P95 by 200\%. & UC-6 \\ \hline
-    QA-6 & Performance & The condition of the gel sealer is monitored and upon getting overloaded, a message is processed (Production Coordination System receives a message and generates a message which is received by the machine) within 1s. & CON-4 \\ \hline
     QA-7 & Performance & Scheduled production runs are persisted within 100ms. & UC-1 \\ \hline
     QA-8 & Performance & The stock levels are fetched within 1s. & UC-2 \\ \hline
     QA-9 & Security & The Scheduling System is only available for registered users with a username and password. & UC-1  UC-2 \\ \hline
-    QA-10 & Interoperability & Machines and services can communicate regardless of their protocol without changes to the existing software. & All \\ \hline
-    QA-11 & Modifiability & New machines can be integrated into the existing system, without changing the current software. & All \\ \hline
-    QA-12 & Safety & Unsealed gels are never exposed for more than 10 minutes. & UC-4 \\ \hline
   \end{tabularx}
 \end{table}
 
-\begin{table}[htbp]
-  \centering
-  \caption{Constraints}
-  \label{tab:constraints}
-  \footnotesize
-  \renewcommand{\arraystretch}{1.3}
-  \begin{tabularx}{\columnwidth}{|U|B|}
-    \hline
-    \rowcolor{ucgray}\textbf{ID} & \textbf{Constraint} \\ \hline
-    CON-1 & Production Software must run 24/7. \\ \hline
-    CON-2 & Production Software must be continuously deployable. \\ \hline
-    CON-3 & Production software must be able to exchange and coordinate information to execute a production and change production. \\ \hline
-    CON-4 & Users interact with the production software through a web browser. \\ \hline
-  \end{tabularx}
-\end{table}
-
-% Description of the overall architecture designs
-% Argue for tactics used to archieve the QASes
-% Discuss the trade-offs
-\section{Design and Analysis Modelling}
-\label{sec:design_and_analysis_modelling}
-Design and analysis modelling.
-
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\columnwidth]{img/architecture_overview.pdf}
-  \caption{Overview of the architecture}
-  \label{fig:architecture-diagram}
-\end{figure}
-
-% Placeholder text
-Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.
-
-\section{Formal verification and validation}
-\label{sec:formal_v_and_v}
-Formal verification and validation of system(s).
-
-% Placeholder text
-At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident. Similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga.
-
-\section{Evaluation}
-\label{sec:evaluation}
-
-% Empirical evaluation
-This Section describes the evaluation of the proposed design.
-Section \ref{sec:design} introduces the design of the experiment to evaluate the system. 
-Section \ref{sec:measurements} identifies the measurements in the system for the experiment.
-Section \ref{sec:pilot_test} describes the pilot test used to compute the number of replication in the actual evaluation. 
-Section \ref{sec:analysis} presents the analysis of the results from the experiment. 
-
-% Placeholder text
-Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est, omnis dolor repellendus. Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae.
-
-\subsection{Experiment design}
-\label{sec:design}
-
-% Placeholder text
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-
-\subsection{Measurements}
-\label{sec:measurements}
-
-% Placeholder text
-Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.
-
-\subsection{Pilot test}
-\label{sec:pilot_test}
-
-% Placeholder text
-At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident. Similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga.
-
-\subsection{Analysis}
-\label{sec:analysis}
-
-% Placeholder text
-Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est, omnis dolor repellendus. Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae.
-
-\section{Conclusion}
-\label{sec:conclusion}
-Conclusion of the report, discussion and relevant future work.
-
-% Placeholder text
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-
-\subsection{Discussion}
-\label{sec:Discussion}
-
-% Placeholder text
-Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.
-
-\subsection{Future work}
-\label{sec:future_work}
-
-% Placeholder text
-At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident. Similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga.
-
-\bibliographystyle{IEEEtran}
-\bibliography{references}
-\vspace{12pt}
-
-\newpage
-\section*{Contributions}
-\begin{tabular}{l|p{0.6\linewidth}}
-Name & Contribution\\
-\end{tabular}
 \end{document}

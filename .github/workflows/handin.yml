@@ -11,18 +11,22 @@ on:
     # If specific files change
     paths:
       - "report/GroupTemplate/**"
+      - ".github/workflows/**"
   pull_request:
     branches:
       - main
       - master
     paths:
       - "report/GroupTemplate/**"
+      - ".github/workflows/**"
 
   # Environment Variables
 env:
   DOCKER_IMAGE_NAME: project
-  PROJECT_NAME: NRGels - The State of Gel Production
+  PROJECT_NAME: NRGels
   GROUP_NUMBER: Group01 #I.e  Group02
+  # Name of the main LaTeX file of the report (without .tex)
+  REPORT_MAIN: conference_101719
 
 jobs:
   # Create artifact of repository source code to use for consistensy accross all jobs
@@ -118,30 +122,33 @@ jobs:
 
       # Install LaTeX packages
       # texlive-publishers provides IEEEtran.bst (needed by BibTeX)
+      # texlive-latex-extra provides the svg package and its dependencies (plus makecell, stfloats, ...)
+      # inkscape is called by the svg package to convert .svg -> .pdf
       # latexmk runs BibTeX and as many LaTeX passes as needed
       - name: Install LaTeX packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y texlive texlive-science texlive-xetex texlive-publishers latexmk
+          sudo apt-get install -y texlive texlive-science texlive-xetex texlive-publishers texlive-latex-extra latexmk inkscape
           mkdir handin/
-      # Compile the main.tex file (BibTeX + multiple passes, so references and citations resolve)
+      # Compile the report (BibTeX + multiple passes, so references and citations resolve)
+      # -shell-escape lets the svg package run Inkscape
       - name: Compile LaTeX document
         run: |
           cd report/GroupTemplate
           # Remove stale generated files committed to the repo so everything is rebuilt from source
-          rm -f main.aux main.bbl main.blg main.fdb_latexmk main.fls
-          latexmk -xelatex -interaction=nonstopmode -halt-on-error -file-line-error main.tex
+          rm -f ${REPORT_MAIN}.aux ${REPORT_MAIN}.bbl ${REPORT_MAIN}.blg ${REPORT_MAIN}.fdb_latexmk ${REPORT_MAIN}.fls ${REPORT_MAIN}.pdf
+          rm -rf svg-inkscape
+          latexmk -xelatex -shell-escape -interaction=nonstopmode -halt-on-error -file-line-error ${REPORT_MAIN}.tex
       # Warn (without failing) if the PDF still contains ?? or [?]
       - name: Check for undefined references and citations
         run: |
-          if grep -E "(Reference|Citation) .* undefined" report/GroupTemplate/main.log; then
+          if grep -E "(Reference|Citation) .* undefined" report/GroupTemplate/${REPORT_MAIN}.log; then
             echo "::warning::Undefined references or citations found in the group report (they will show as ?? or [?] in the PDF)"
           fi
       # Rename and move the compiled file to handin folder in root
       - name: Rename compiled PDF
         run: |
-          mv report/GroupTemplate/main.pdf handin/report${{ env.GROUP_NUMBER }}.pdf
-
+          mv report/GroupTemplate/${REPORT_MAIN}.pdf handin/report${{ env.GROUP_NUMBER }}.pdf
       - name: Upload GroupReport-pdf artifact
         uses: actions/upload-artifact@v4
         with:
