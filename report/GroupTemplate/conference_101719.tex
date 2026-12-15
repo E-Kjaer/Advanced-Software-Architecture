@@ -146,19 +146,11 @@
 \maketitle
 \IEEEpubidadjcol
 \begin{abstract}
+
 This paper describes the design of a software system architecture for an Industry 4.0 energy gel production environment through a systematic process of modelling, implementation, measurement, and evaluation. The main quality attributes that are prioritised in the architecture are scalability, availability and performance. 
-The system is examined using formal verification via UPPAAL and evaluated via an experiment. 
-%%%%%%%%%%%%%%%%%% Max 970 signs without space %%%%%%%%%%%%%%%%%%
-% Intro
-
-% Gab
-    
-% Aim 
-
-% Method
-
-% Results 
-
+The paper investigates how different architectural approaches can support the system requirements, what architectural trade offs arise from the chosen technology, and which system properties can be formally specified, verified, and validated through V\&V.
+The system is examined using formal verification via UPPAAL and evaluated via an experiment to measure performance and scalability.
+ 
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -501,9 +493,9 @@ The TAs for the tappers and sealer can be seen in figure XX (BMO). They are repr
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\columnwidth]{img/automata1.png}
-  \caption{Network of timed automata for the tappers and sealer}
-  \label{fig:automata1}
+  \includegraphics[width=\columnwidth]{img/automata2.png}
+  \caption{Timed automaton for the PCS}
+  \label{fig:automata2}
 \end{figure}
 
 The TA for the Production Coordination System represents the brains of the operation, coordinating the machines. There are six named states: Initial, NoGels, HasGels, StartSealer, StartTapper and Overload. Initially there are no gels in the system and it therefore starts the tappers by moving to NoGels. From there it waits for a gel to be produced before starting the sealer as it cannot operate otherwise. At this point, there are now gels in the system and it moves to the HasGels state.
@@ -512,12 +504,7 @@ At this point, a new gel can either be tapped or sealed. If one is sealed, it is
 
 If a gel is produced and a gel count of 20 is reached, all of the tappers are halted and the PCS enters the Overload state. From here, only the sealer can act and when it does, it lowers the gel count, so the tappers can start again. This represents the overload handling of the system and ensures the gel count can never become too high.
 
-\begin{figure*}[!t]
-  \centering
-  \includegraphics[width=\textwidth]{img/automata2.png}
-  \caption{Timed automaton for the PCS}
-  \label{fig:automata2}
-\end{figure*}
+
 
 To test the claims made and the properties in regards to the requirements, a series of CTL-queries were made to verify them. These queries and their relation to the requirements can be seen in Table XX (BMO) along with an explanation.
 
@@ -542,7 +529,7 @@ To test the claims made and the properties in regards to the requirements, a ser
          VV3 & The Overload state implies that the tappers are idle, making sure that no further gels are produced. & \texttt{A[] (pcs.Overload imply t1.Idle)} & Pass & FR4.1 \\ \hline
          VV4 & The tappers only runs when the gels are under the max capacity e.g. not Overloaded. & \texttt{A[] (t1.Running imply pcs.gels ≤ 20)} & Pass & FR4.1 \\ \hline
          VV5 & There should always be gels ready when the sealer runs. & \texttt{A[] (s.Running imply pcs.gels ≥ 0)} & Pass & NFR4 \\ \hline
-         VV16 & There should never be a deadlock. If there is, the gels will be exposed to the air for too long. & \texttt{A[] not deadlock} & Pass & FR8, NFR6 \\ \hline
+         VV6 & There should never be a deadlock. If there is, the gels will be exposed to the air for too long. & \texttt{A[] not deadlock} & Pass & FR8, NFR6 \\ \hline
     \end{tabularx}
 \end{table}
 
