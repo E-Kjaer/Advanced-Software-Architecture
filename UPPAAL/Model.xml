@@ -2,243 +2,224 @@
 <!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.6//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_6.dtd'>
 <nta>
 	<declaration>// Place global declarations here.
-chan overload, ready, halt, go, produce, consume;
-
-int gels_in_queue = 0;
-bool halted = false;
-
-void increment_gels() {
-    gels_in_queue++;
-}
-
-void decrement_gels() {
-    gels_in_queue--;
-}</declaration>
+chan produced, haltSealer, startSealer;
+broadcast chan sealed, haltTapper, startTapper;</declaration>
 	<template>
-		<name>Conveyor</name>
-		<parameter>const int capacity</parameter>
-		<location id="id0" x="-34" y="-93">
-			<name x="-59" y="-144">Running</name>
+		<name>Sealer</name>
+		<declaration>clock x;</declaration>
+		<location id="id0" x="0" y="0">
+			<name x="-10" y="-34">Idle</name>
 		</location>
-		<location id="id1" x="-323" y="-153">
-			<committed/>
-		</location>
-		<location id="id2" x="144" y="-76">
-			<committed/>
+		<location id="id1" x="178" y="0">
+			<name x="152" y="-51">Running</name>
+			<label kind="invariant" x="161" y="17">x&lt;=20</label>
 		</location>
 		<init ref="id0"/>
+		<transition id="id2">
+			<source ref="id1"/>
+			<target ref="id1"/>
+			<label kind="guard" x="229" y="-68">x&gt;=5</label>
+			<label kind="synchronisation" x="204" y="42">sealed!</label>
+			<label kind="assignment" x="289" y="-17">x=0</label>
+			<nail x="280" y="-59"/>
+			<nail x="280" y="51"/>
+		</transition>
 		<transition id="id3">
-			<source ref="id2"/>
+			<source ref="id1"/>
 			<target ref="id0"/>
-			<label kind="guard" x="-93" y="17">gels_in_queue &gt;= capacity || !halted</label>
-			<nail x="42" y="17"/>
+			<label kind="synchronisation" x="68" y="51">haltSealer?</label>
+			<nail x="84" y="46"/>
 		</transition>
 		<transition id="id4">
 			<source ref="id0"/>
-			<target ref="id2"/>
-			<label kind="synchronisation" x="8" y="-76">consume?</label>
-		</transition>
-		<transition id="id5">
-			<source ref="id1"/>
-			<target ref="id0"/>
-			<label kind="guard" x="-314" y="-212">gels_in_queue &lt; capacity || halted</label>
-			<nail x="-102" y="-187"/>
-		</transition>
-		<transition id="id6">
-			<source ref="id0"/>
 			<target ref="id1"/>
-			<label kind="synchronisation" x="-238" y="-119">produce?</label>
-		</transition>
-		<transition id="id7">
-			<source ref="id2"/>
-			<target ref="id0"/>
-			<label kind="guard" x="84" y="-204">(gels_in_queue &lt; capacity) &amp;&amp; (halted)</label>
-			<label kind="synchronisation" x="152" y="-144">ready!</label>
-			<nail x="144" y="-85"/>
-			<nail x="144" y="-178"/>
-		</transition>
-		<transition id="id8">
-			<source ref="id1"/>
-			<target ref="id0"/>
-			<label kind="guard" x="-697" y="-136">(gels_in_queue &gt;= capacity) &amp;&amp; !halted</label>
-			<label kind="synchronisation" x="-416" y="-93">overload!</label>
-			<nail x="-323" y="-144"/>
-			<nail x="-323" y="-51"/>
+			<label kind="synchronisation" x="42" y="-76">startSealer?</label>
+			<label kind="assignment" x="34" y="-51">x=0</label>
+			<nail x="93" y="-51"/>
 		</transition>
 	</template>
 	<template>
 		<name>PCS</name>
-		<location id="id9" x="-34" y="-119">
-			<name x="-59" y="-153">Monitor</name>
+		<declaration>int gels = 0;</declaration>
+		<location id="id5" x="-816" y="51">
+			<name x="-826" y="21">Initial</name>
 		</location>
-		<location id="id10" x="-221" y="-8">
-			<name x="-246" y="8">process_overload</name>
+		<location id="id6" x="-595" y="51">
+			<name x="-620" y="68">NoGels</name>
+		</location>
+		<location id="id7" x="-476" y="-68">
+			<name x="-486" y="-98">StartSealer</name>
 			<committed/>
 		</location>
-		<location id="id11" x="127" y="0">
-			<name x="85" y="17">process_ready</name>
+		<location id="id8" x="-102" y="-102">
+			<name x="-68" y="-110">HasGels</name>
+		</location>
+		<location id="id9" x="-102" y="-255">
 			<committed/>
 		</location>
-		<init ref="id9"/>
-		<transition id="id12">
-			<source ref="id10"/>
-			<target ref="id9"/>
-			<label kind="synchronisation" x="-110" y="-25">halt!</label>
-			<nail x="-102" y="-25"/>
-		</transition>
+		<location id="id10" x="-102" y="51">
+			<committed/>
+		</location>
+		<location id="id11" x="-603" y="-255">
+			<name x="-637" y="-297">Overload</name>
+		</location>
+		<location id="id12" x="-476" y="-144">
+			<name x="-484" y="-127">StartTapper</name>
+			<committed/>
+		</location>
+		<init ref="id5"/>
 		<transition id="id13">
-			<source ref="id9"/>
-			<target ref="id11"/>
-			<label kind="synchronisation" x="8" y="-51">ready?</label>
-			<nail x="0" y="-25"/>
+			<source ref="id12"/>
+			<target ref="id8"/>
+			<label kind="synchronisation" x="-374" y="-161">startTapper!</label>
 		</transition>
 		<transition id="id14">
 			<source ref="id11"/>
-			<target ref="id9"/>
-			<label kind="synchronisation" x="102" y="-85">go!</label>
-			<nail x="93" y="-93"/>
+			<target ref="id12"/>
+			<label kind="guard" x="-646" y="-229">gels==20</label>
+			<label kind="synchronisation" x="-603" y="-195">sealed?</label>
+			<label kind="assignment" x="-552" y="-161">gels--</label>
 		</transition>
 		<transition id="id15">
 			<source ref="id9"/>
-			<target ref="id10"/>
-			<label kind="synchronisation" x="-212" y="-119">overload?</label>
-			<nail x="-170" y="-93"/>
+			<target ref="id11"/>
+			<label kind="guard" x="-272" y="-289">gels==20</label>
+			<label kind="synchronisation" x="-391" y="-289">haltTapper!</label>
 		</transition>
-	</template>
-	<template>
-		<name>Sealer</name>
-		<parameter>const int sealer_delay</parameter>
-		<declaration>clock y;</declaration>
-		<location id="id16" x="0" y="-25">
-			<name x="17" y="-51">Running</name>
-			<label kind="invariant" x="0" y="-8">y &lt;= sealer_delay</label>
-		</location>
-		<location id="id17" x="-229" y="-25">
-			<name x="-314" y="-42">Produce</name>
-			<committed/>
-		</location>
-		<init ref="id16"/>
+		<transition id="id16">
+			<source ref="id9"/>
+			<target ref="id8"/>
+			<label kind="guard" x="-76" y="-289">gels&lt;20</label>
+			<nail x="-25" y="-255"/>
+		</transition>
+		<transition id="id17">
+			<source ref="id8"/>
+			<target ref="id9"/>
+			<label kind="synchronisation" x="-187" y="-187">produced?</label>
+			<label kind="assignment" x="-161" y="-221">gels++</label>
+		</transition>
 		<transition id="id18">
-			<source ref="id16"/>
-			<target ref="id17"/>
-			<label kind="guard" x="-170" y="-25">y &gt;= sealer_delay</label>
+			<source ref="id10"/>
+			<target ref="id8"/>
+			<label kind="guard" x="-85" y="59">gels&gt;0</label>
+			<nail x="-17" y="51"/>
 		</transition>
 		<transition id="id19">
-			<source ref="id17"/>
-			<target ref="id16"/>
-			<label kind="guard" x="-170" y="68">gels_in_queue &gt; 0</label>
-			<label kind="synchronisation" x="-212" y="34">consume!</label>
-			<label kind="assignment" x="-187" y="102">y = 0,
-decrement_gels()</label>
-			<nail x="-110" y="59"/>
+			<source ref="id8"/>
+			<target ref="id10"/>
+			<label kind="synchronisation" x="-170" y="-59">sealed?</label>
+			<label kind="assignment" x="-162" y="-17">gels--</label>
 		</transition>
 		<transition id="id20">
-			<source ref="id17"/>
-			<target ref="id16"/>
-			<label kind="guard" x="-213" y="-144">gels_in_queue &lt;= 0</label>
-			<label kind="assignment" x="-196" y="-110">y = 0</label>
-			<nail x="-110" y="-110"/>
+			<source ref="id5"/>
+			<target ref="id6"/>
+			<label kind="synchronisation" x="-748" y="26">startTapper!</label>
+		</transition>
+		<transition id="id21">
+			<source ref="id6"/>
+			<target ref="id7"/>
+			<label kind="guard" x="-637" y="-8">gels == 0</label>
+			<label kind="synchronisation" x="-603" y="-34">produced?</label>
+			<label kind="assignment" x="-552" y="-68">gels++</label>
+		</transition>
+		<transition id="id22">
+			<source ref="id7"/>
+			<target ref="id8"/>
+			<label kind="synchronisation" x="-374" y="-59">startSealer!</label>
+		</transition>
+		<transition id="id23">
+			<source ref="id10"/>
+			<target ref="id6"/>
+			<label kind="guard" x="-340" y="68">gels==0</label>
+			<label kind="synchronisation" x="-450" y="68">haltSealer!</label>
 		</transition>
 	</template>
 	<template>
 		<name x="5" y="5">Tapper</name>
-		<parameter>const int tapper_delay</parameter>
 		<declaration>// Place local declarations here.
-clock x;</declaration>
-		<location id="id21" x="-8" y="85">
-			<name x="34" y="68">Running</name>
+clock x;
+
+</declaration>
+		<location id="id24" x="0" y="0">
+			<name x="-17" y="-42">Idle</name>
 		</location>
-		<location id="id22" x="-212" y="85">
-			<name x="-246" y="51">Halt</name>
+		<location id="id25" x="153" y="0">
+			<name x="119" y="-42">Producing</name>
+			<label kind="invariant" x="136" y="17">x&lt;=20</label>
 		</location>
-		<init ref="id21"/>
-		<transition id="id23">
-			<source ref="id22"/>
-			<target ref="id21"/>
-			<label kind="synchronisation" x="-144" y="102">go?</label>
-			<label kind="assignment" x="-221" y="119">halted = false</label>
-			<nail x="-93" y="110"/>
+		<init ref="id24"/>
+		<transition id="id26">
+			<source ref="id25"/>
+			<target ref="id24"/>
+			<label kind="synchronisation" x="59" y="42">haltTapper?</label>
+			<nail x="76" y="42"/>
 		</transition>
-		<transition id="id24">
-			<source ref="id21"/>
-			<target ref="id22"/>
-			<label kind="synchronisation" x="-136" y="34">halt?</label>
-			<label kind="assignment" x="-187" y="17">halted = true</label>
-			<nail x="-127" y="51"/>
+		<transition id="id27">
+			<source ref="id25"/>
+			<target ref="id25"/>
+			<label kind="guard" x="195" y="-59">x&gt;=5</label>
+			<label kind="synchronisation" x="178" y="34">produced!</label>
+			<label kind="assignment" x="255" y="-17">x=0</label>
+			<nail x="245" y="-46"/>
+			<nail x="245" y="30"/>
 		</transition>
-		<transition id="id25">
-			<source ref="id21"/>
-			<target ref="id21"/>
-			<label kind="guard" x="42" y="102">x &gt;= tapper_delay</label>
-			<label kind="synchronisation" x="-25" y="161">produce!</label>
-			<label kind="assignment" x="-93" y="161">x = 0,
-increment_gels()</label>
-			<nail x="-76" y="153"/>
-			<nail x="59" y="153"/>
+		<transition id="id28">
+			<source ref="id24"/>
+			<target ref="id25"/>
+			<label kind="synchronisation" x="51" y="-68">startTapper?</label>
+			<label kind="assignment" x="25" y="-51">x=0</label>
+			<nail x="76" y="-42"/>
 		</transition>
 	</template>
-	<system>const int tapper_delay = 5;
-const int sealer_delay = 50;
-const int capacity = 5;
-
-Conveyor1 = Conveyor(capacity);
-ProductionCoordinationSystem1 = PCS();
-Sealer1 = Sealer(sealer_delay);
-Tapper1 = Tapper(tapper_delay);
-
+	<system>// Place template instantiations here.
+t1 = Tapper();
+t2 = Tapper();
+t3 = Tapper();
+pcs = PCS();
+s = Sealer();
 // List one or more processes to be composed into a system.
-system Conveyor1, ProductionCoordinationSystem1, Sealer1, Tapper1;
+system pcs, t1, t2, t3, s;
 </system>
 	<queries>
+		<option key="--diagnostic" value="0"/>
 		<query>
-			<formula>A[] not deadlock</formula>
+			<formula>A[] pcs.gels &gt;= 0 &amp;&amp; pcs.gels &lt;= 20</formula>
 			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-11-09 10:43:57 +0100">
-			</result>
-		</query>
-		<query>
-			<formula>A[] gels_in_queue &lt;= capacity</formula>
-			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-11-09 10:43:57 +0100">
-			</result>
-		</query>
-		<query>
-			<formula>A[] gels_in_queue &gt;= 0</formula>
-			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-11-09 10:43:57 +0100">
-			</result>
-		</query>
-		<query>
-			<formula>A[] (Tapper1.Halt imply gels_in_queue &lt;= capacity)</formula>
-			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-11-09 10:43:57 +0100">
-			</result>
-		</query>
-		<query>
-			<formula>gels_in_queue &gt;= capacity --&gt; Tapper1.Halt</formula>
-			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-11-09 10:43:57 +0100">
-			</result>
-		</query>
-		<query>
-			<formula>A[] (halted imply Tapper1.Halt)</formula>
-			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-11-09 10:43:57 +0100">
-			</result>
-		</query>
-		<query>
-			<formula>Tapper1.Halt --&gt; Tapper1.Running</formula>
-			<comment/>
-			<option key="--diagnostic" value="0"/>
-			<result outcome="success" type="quality" timestamp="2026-11-09 10:43:57 +0100">
+			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:30 +0100">
 				<option key="--diagnostic" value="0"/>
 			</result>
 		</query>
 		<query>
-			<formula>ProductionCoordinationSystem1.process_ready --&gt; Tapper1.Running</formula>
+			<formula>A[] not deadlock</formula>
 			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-11-09 10:43:57 +0100">
+			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:30 +0100">
+				<option key="--diagnostic" value="0"/>
 			</result>
+		</query>
+		<query>
+			<formula>A[] (s.Running imply pcs.gels &gt;= 0)</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:30 +0100">
+				<option key="--diagnostic" value="0"/>
+			</result>
+		</query>
+		<query>
+			<formula>E&lt;&gt; s.Idle</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:32 +0100">
+				<option key="--diagnostic" value="0"/>
+			</result>
+		</query>
+		<query>
+			<formula>E&lt;&gt; s.Running</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:33 +0100">
+				<option key="--diagnostic" value="0"/>
+			</result>
+		</query>
+		<query>
+			<formula/>
+			<comment/>
 		</query>
 	</queries>
 </nta>
