@@ -1,132 +1,143 @@
-# Advanced Software Architecture and Analysis Portfolio Template
+# Gel Production Line: Advanced Software Architecture
 
-- [Introduction](#introduction)
-  - [.github](#github)
-    - [CI/CD Workflow](#cicd-workflow)
-    - [Hand in Workflow](#hand-in-workflow)
-  - [.vscode](#vscode)
-  - [Report](#report)
-  - [Src](#src)
-- [Compiling Latex](#compiling-latex)
-  - [Option 1: LaTeX Workshop + TeX Live](#option-1-latex-workshop--tex-live)
-    - [Extension](#extension)
-    - [Link to download TeX Live](#link-to-download-tex-live)
-  - [Option 2: Trigger Task on Save + Docker](#option-2-trigger-task-on-save--docker)
-    - [Compilation of latex on save](#compilation-of-latex-on-save)
-  - [Option 3: Overleaf](#option-3-overleaf)
-- [Recommended VSCode Extension](#recommended-vscode-extension)
+A simulated gel production line with one sealer and three tappers, coordinated by a Production Control System (PCS). When the sealer reports that it is overloaded, the PCS stops the tappers on the same line, and starts them again once the sealer has recovered. The project measures how long that reaction takes.
 
-## Introduction
-This repository serves as a template for students of Advanced Software Engineering to structure their portfolio project.
+## How it works
 
-Below is the detailed overview of the repository structure:
+| Compose service | Source | Role |
+| --- | --- | --- |
+| `coordination-system` | [src/pcs](src/pcs) | The PCS. Starts the machines and reacts to overloads using the configuration in Redis. |
+| `sealer` | [src/gel_sealer](src/gel_sealer) | Simulated sealer (machine 1). Sends a series of overload events. |
+| `tapper-1`, `tapper-2`, `tapper-3` | [src/gel_tapper](src/gel_tapper) | Simulated tappers. Obey `START` and `STOP` commands. |
+| `kafka` | `apache/kafka` image | Carries all messages between the PCS and the machines. |
+| `kafka-init` | [src/scripts/kafka-setup.sh](src/scripts/kafka-setup.sh) | Creates the Kafka topics, then exits. |
+| `redis` | `redis` image | Stores which machines are on which line, and the overload rule. |
+| `redis-init` | [src/scripts/redis-setup.sh](src/scripts/redis-setup.sh) | Loads that configuration into Redis, then exits. |
 
-<pre>
-.
-├── .github/
-│   └── workflows/
-│       ├── ci-cd.yml
-│       └── handin.yml
-├── .vscode/
-│   ├── settings.json
-│   └── tasks.json
-├── Report/
-│   ├── GroupTemplate/
-│   └── ReflectionsTemplate/
-├── Src/
-└── .gitignore
-</pre>
+Machines report their status on the `sealers-messages` and `tappers-messages` topics. The PCS sends commands on the `sealers-commands` and `tappers-commands` topics.
 
-## .github
-This folder contains template workflows designed for CI/CD processes and for generating the final submission artifacts.
+## Prerequisites
 
-### CI/CD Workflow
-The CI/CD workflow is split into several jobs:
+- Docker with Docker Compose v2
+- Ports `6379` and `9092` free on your machine
+- Python 3, only for analysing the results
 
-![cicdworkflow](images/cicdworkflow.png)
+The commands below are for a Unix-like shell. On Windows, use WSL or Git Bash. Run them from the repository root.
 
-- **Clone repository**: Clones the repository, creates an artifact from it, and then uploads this artifact, ensuring consistency across all jobs.
-- **Code analysis**: Utilize this job for linting or any other static code analysis tools you'd like to incorporate.
-- **Build application**: Compile the source code. After compiling, the artifact is uploaded for easy accessibility, aiding in debugging and local testing.
-- **Test application**: Run tests that require the code to be compiled. This step downloads the compiled artifact created in the previous step.
-- **Build and push image**: Builds an image using a specified `DockerFile` and pushes the image to the GitHub container registry specific to the repository owner.
-- **Deploy application**: Can be used to deploy the image(s) generated during the workflow onto your virtual machines.
+## Running the system
 
-### Hand in Workflow
-The hand-in workflow includes some of the jobs from the CI/CD workflow and some additional ones:
+### 1. Start everything
 
-![Alt text](images/handinworkflow.png)
+For a short trial run of 20 overloads:
 
-- **Compile latex groupReport**: This job compiles the latex source files for the group report and upload the output as an artifact.
-- **Compile latex groupReport**: This job compiles the latex source files for the reflections document and upload the output as an artifact.
-- **Upload hand-in artifacts**: This job creates a zip file containing the Group Report, the Reflections Document, the source code, and any build artifacts. The zip can be downloaded by navigating to Repository > Actions > The completed hand-in workflow as shown in the image below.
+```bash
+OVERLOAD_MESSAGE_COUNT=20 OVERLOAD_MESSAGE_INTERVAL_MS=200 docker compose up --build
+```
 
-![Workflow Artifacts](images/artifacts.png)
+This starts Redis and Kafka, loads the production line configuration into Redis, creates the Kafka topics, and then starts the PCS and the machines.
 
-### Report
-This directory contains the latex source files essential for the group report and the reflections document.
+With plain `docker compose up --build`, the sealer sends 1000 overloads one second apart, which takes about 17 minutes.
 
-The directory latexUtils contains scripts for compiling LaTeX locally using docker, you do not need to change anything in these files, but you are welcome to do so if you want to.
+### 2. Check that it works
 
-### Src
-This folder is intended for organizing and storing all your source code. You decide on the structure but please keep everything source code related inside `./src`.
-You are allowed to have your DockerFiles at root level for build context reasons, as the example DockerFile provided.
+```bash
+docker compose logs -f sealer tapper-1
+```
 
-## Compiling Latex
-You can compile latex source files to PDF locally. Multiple options are available; choose the one you prefer.
+After a 5 second warm-up, `tapper-1` should receive a `STOP` command for each overload. When the sealer prints `Sent 20 overload messages`, the tapper should receive a `START`. Press `Ctrl+C` to stop following the logs.
 
-### Option 1: LaTeX Workshop Extension + TeX Live
-For this option, you'll need the VSCode extension called LaTeX Workshop and the LaTeX Distribution named TeX Live.
+The services also write log files to `src/logging/`:
 
-While TeX Live does require 6GB! of space, it is a comprehensive collection of nearly all LaTeX packages, it is very user-friendly when paired with LaTeX Workshop.
+| File | Contents |
+| --- | --- |
+| `pcs.log` | Overloads received and handled by the PCS |
+| `sealer.log` | Every overload event sent |
+| `tapper1.log`, `tapper2.log`, `tapper3.log` | The tapper's resulting status for each command received |
 
-#### Extension
+### 3. Stop
 
-![LaTeX Workshop Extension](images/workshop.png)
+The containers keep running after the last overload. To stop them:
 
-#### Link to download TeX Live
-[TeX Live Official Download](https://www.tug.org/texlive/)
+```bash
+docker compose down
+```
 
-### Option 2: Trigger Task on Save Extension + Docker
-This option requires Docker to be installed and running.
+## Settings
 
-Here's how it works:
+These environment variables can be used when starting the system:
 
-Inside the `report` directory, there's a docker-compose-latex.yml file.
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `OVERLOAD_MESSAGE_COUNT` | `1000` | Number of overload events to send. Must be at least 1. |
+| `OVERLOAD_MESSAGE_INTERVAL_MS` | `1000` | Time between overload events |
+| `BENCHMARK_WARMUP_MS` | `5000` | Wait before the first overload event |
 
-- This docker-compose file will create bind volumes for the `GroupTemplate` and `ReflectionsTemplate` folders.
-- A docker container will start, compile the latex source files, and then exit. The initial process might be a little time-consuming as it needs to create the image. However, afterwards compilations are faster.
+## Running the latency experiment
 
-To manually run the docker-compose-latex.yml and compile both latex documents, use the command:
+The latency is the time from the sealer sending an overload event to a tapper having reacted to the resulting `STOP` command.
 
-- ```docker compose -f report/docker-compose-latex.yml up```
+The number of machines is simulated through the overload rate, with each machine contributing one overload per second. The system always runs one sealer and three tappers.
 
-To only compile a specific latex document i.e `GroupReport` or `Reflections` use these commands:
+| Simulated machines | `OVERLOAD_MESSAGE_INTERVAL_MS` |
+| --- | --- |
+| 10 | 1000 |
+| 25 | 400 |
+| 50 | 200 |
+| 100 | 100 |
 
-- ```docker compose -f report/docker-compose-latex.yml run latex reflection```
-- ```docker compose -f report/docker-compose-latex.yml run latex groupreport```
+1. Stop the system and remove the old logs. New runs are appended to existing files, and mixing runs gives wrong latencies. Copy any logs you want to keep first.
 
-#### Trigger Task on Save Extension
-If you're using VSCode, you can set up your latex files to compile upon saving.
-For this, download the `Trigger Task on Save` extension.
+   ```bash
+   docker compose down && rm -f src/logging/*.log
+   ```
 
-![Trigger Task on Save Extension](images/triggerTaskOnSave.png)
+2. Start a run, here for 100 machines:
 
-This extension will trigger tasks defined in `.vscode/tasks.json` every time you save a `.tex` file.
-The task will execute the `docker compose -f report/docker-compose-latex.yml run latex` command with a parameter, depending on the .tex file you are working on.
+   ```bash
+   OVERLOAD_MESSAGE_COUNT=1000 OVERLOAD_MESSAGE_INTERVAL_MS=100 docker compose up -d --build
+   ```
 
-### Option 3: Overleaf
-You are free to import the latex source files into Overleaf.
-- If you use this method, you could export the source files from overleaf when done with the report and reflections document.
-- By placing the source files into their respective folders `repot/GroupTemplate` and `report/ReflectionsTemplate` you can still take advantage of the handin workflow when creating your final hand in artifact.
+3. Wait until `docker compose logs sealer` shows `Sent 1000 overload messages`.
 
-## Recommended VSCode Extension
+4. Install the analysis dependencies (first time only):
 
-### GitHub Actions
+   ```bash
+   python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
+   ```
 
-- GitHub workflow documentation
-- Auto completion
-- Overview of workflow runs directly from VSCode
+5. Analyse the logs:
 
-![Alt text](images/githubactions.png)
+   ```bash
+   .venv/bin/python tools/analyze_latency.py --sealer src/logging/sealer.log --tapper src/logging/tapper1.log --csv latency.csv --plot latency.png --distribution-plot latency-distribution.png
+   ```
 
+This prints the minimum, maximum, mean, median and percentiles. `--csv`, `--plot` and `--distribution-plot` are optional. Our own results are in [tools/Batch 1](tools/Batch%201) and [tools/Batch 2](tools/Batch%202).
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| Tappers never receive commands, or `pcs.log` says `has no line_id in config` | The configuration was not loaded into Redis. Check `docker compose logs redis-init`, then run `docker compose down` and start the system again. |
+| Containers keep restarting with `Unable to bootstrap from kafka:9092` | Kafka is not running. Run `docker compose down`, then start the system again. |
+| A port or container name is already in use | Stop whatever is using port `6379` or `9092`, or remove the old container with that name. |
+
+## Repository structure
+
+| Path | Contents |
+| --- | --- |
+| [docker-compose.yaml](docker-compose.yaml) | Deployment for the whole system |
+| [src](src) | Source code for the PCS, sealer and tappers, and the setup scripts |
+| [tools](tools) | Latency analysis script and experiment results |
+| [UPPAAL](UPPAAL) | UPPAAL model of the system |
+| [report](report) | LaTeX source for the group report |
+| [.github/workflows](.github/workflows) | CI/CD and hand-in workflows |
+
+## Building the report
+
+With Docker running:
+
+```bash
+docker compose -f report/docker-compose-latex.yml run --rm latex groupreport
+```
+
+The PDF is written to `report/GroupTemplate/main.pdf`. The hand-in workflow on GitHub also builds the report and packages it with the source code.
