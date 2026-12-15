@@ -185,41 +185,72 @@ system pcs, t1, t2, t3, s;
 		<query>
 			<formula>A[] pcs.gels &gt;= 0 &amp;&amp; pcs.gels &lt;= 20</formula>
 			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:30 +0100">
+			<result outcome="success" type="quality" timestamp="2026-12-15 14:10:34 +0100">
 				<option key="--diagnostic" value="0"/>
 			</result>
 		</query>
 		<query>
 			<formula>A[] not deadlock</formula>
 			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:30 +0100">
+			<result outcome="success" type="quality" timestamp="2026-12-15 14:10:34 +0100">
 				<option key="--diagnostic" value="0"/>
 			</result>
 		</query>
 		<query>
 			<formula>A[] (s.Running imply pcs.gels &gt;= 0)</formula>
 			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:30 +0100">
+			<result outcome="success" type="quality" timestamp="2026-12-15 14:10:34 +0100">
 				<option key="--diagnostic" value="0"/>
 			</result>
 		</query>
 		<query>
 			<formula>E&lt;&gt; s.Idle</formula>
 			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:32 +0100">
+			<result outcome="success" type="quality" timestamp="2026-12-15 14:10:35 +0100">
 				<option key="--diagnostic" value="0"/>
 			</result>
 		</query>
 		<query>
 			<formula>E&lt;&gt; s.Running</formula>
 			<comment/>
-			<result outcome="success" type="quality" timestamp="2026-12-05 19:20:33 +0100">
+			<result outcome="success" type="quality" timestamp="2026-12-15 14:10:36 +0100">
 				<option key="--diagnostic" value="0"/>
 			</result>
 		</query>
 		<query>
-			<formula/>
+			<formula>A[] (pcs.Overload imply t1.Idle)</formula>
 			<comment/>
+			<result outcome="success" type="quality" timestamp="2026-12-15 14:10:36 +0100">
+				<option key="--diagnostic" value="0"/>
+			</result>
+		</query>
+		<query>
+			<formula>A[] (t1.Producing imply pcs.gels &lt;= 20)</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2026-12-15 14:10:36 +0100">
+				<option key="--diagnostic" value="0"/>
+			</result>
+		</query>
+		<query>
+			<formula>A[] (pcs.Overload imply pcs.gels == 20)</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2026-12-15 14:10:36 +0100">
+				<option key="--diagnostic" value="0"/>
+			</result>
+		</query>
+		<query>
+			<formula>E&lt;&gt; t1.Idle</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2026-12-15 14:10:36 +0100">
+				<option key="--diagnostic" value="0"/>
+			</result>
+		</query>
+		<query>
+			<formula>E&lt;&gt; t1.Producing</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2026-12-15 14:10:37 +0100">
+				<option key="--diagnostic" value="0"/>
+			</result>
 		</query>
 	</queries>
 </nta>
